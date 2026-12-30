@@ -17,3 +17,14 @@ Peer slots' observed choices: slot 1 RuVector DAG and RVF crates, lol-html; slot
 
 Excluded by the 10-success cooldown: RuVector, ruv-FANN, sublinear-time-solver, midstream, ruGraph, rufield, RuView, FACT, retort, autogenous, bmssp, rvQR, Rash, dspy.ts, code-mesh, and others named in those entries.
 Inspected and rejected for lack of an honest role: `worldgraph` (spatial sensing graph), `ai-text-watermark` (needs a watermark key), `rultra-witness` (event type fixed to sensor readings and genome promotion), `rucelium-notary` (sensor evidence batches; already used by slot 3), `Polymath` (mathematics research, bundled SQLite), `ruflo`, `metaharness`, `dream-machine` (TypeScript agent tooling with nothing to run in a static browser app).
+
+### Second pass (independent verification, 22:20 EST)
+
+The list above was incomplete. `ruflo`, `metaharness` and `dream-machine` last shipped 11 successes ago, so they are outside the 10-success window, and `rvm` has never shipped.
+
+| Candidate | Finding |
+|---|---|
+| `rvm-witness` 0.1.1 (`ruvnet/rvm`) | Considered for a verdict history. In the published source, `verify_chain` recomputes each record hash from the previous chain value and the sequence number only, not the record's contents. An unsigned history would detect missing or reordered entries but not edited ones, which the saved file's checksum already covers better. Not added. |
+| `ruflo-kernel` (`ruvnet/metaharness`) | An agent-harness kernel (MCP registration, hooks, routing, claims). Nothing in a document workflow needs it. |
+| `ruflo` Rust crates | An authorization/transport adapter with a stubbed transport, and a watermark snapshot marked non-canonical. |
+| `dream-machine`, `agenticow` | TypeScript and JavaScript; this application runs no JavaScript domain logic. |

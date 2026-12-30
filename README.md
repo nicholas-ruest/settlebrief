@@ -24,7 +24,7 @@ A consultant starting a proposal has a solicitation and a library of past work. 
 
 | Project | Role |
 |---|---|
-| none | **0 of 3 required.** Most candidate Rust projects were inside the reuse cooldown; the remainder (geospatial world graph, keyed text watermarking) do not serve this workflow. |
+| none | **0 of 3 required.** Some projects were inside the reuse cooldown; the eligible ones inspected had no role this application needs ([record](docs/selections.md#ruvnet-search-record)). |
 
 ## How it works
 
@@ -80,7 +80,7 @@ cd web && npx playwright install chromium           # once, for browser tests
 
 ## Layout
 
-21 Rust crates, 11 [bounded contexts](docs/context-map.md) and 26 [decision records](docs/adr/README.md). `python3 scripts/inventory.py` prints the counts: 3,095 non-test Rust lines, 469 TypeScript presentation lines, no handwritten JavaScript.
+21 Rust crates, 11 [bounded contexts](docs/context-map.md) and 26 [decision records](docs/adr/README.md). `python3 scripts/inventory.py` prints the counts: 3,135 non-test Rust lines, 485 TypeScript presentation lines, no handwritten JavaScript.
 
 ## Privacy and security
 

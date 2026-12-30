@@ -182,3 +182,32 @@ test('verdict labels stay on one line', async ({ page }) => {
   }));
   expect(heights).toEqual([1, 1, 1]);
 });
+
+test('when the copy aside fails, the unreadable original is not overwritten', async ({ page }) => {
+  await open(page);
+  await page.addInitScript(() => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key: string, value: string) {
+      if (key.endsWith('.unreadable')) throw new DOMException('full', 'QuotaExceededError');
+      set.call(this, key, value);
+    };
+  });
+  await page.evaluate(() => localStorage.setItem('settlebrief.v1', 'U0JSRjFnYXJiYWdl'));
+  await page.reload();
+  await expect(page.locator('.alert')).toContainText('Autosave is off');
+  await pane(page, 'Evidence');
+  await page.locator('[data-key="v-supports"]').click();
+  expect(await page.evaluate(() => localStorage.getItem('settlebrief.v1'))).toBe('U0JSRjFnYXJiYWdl');
+});
+
+test('a second tab adopts what the first one saved', async ({ page, context }) => {
+  await open(page);
+  const other = await context.newPage();
+  await other.goto('./');
+  await expect(other.getByRole('heading', { level: 1 })).toBeVisible();
+  await pane(page, 'Evidence');
+  await page.locator('[data-key="v-supports"]').click();
+  await expect(other.locator('.progress')).toHaveText((await progress(page).textContent())!);
+  await expect(other.locator('.alert')).toContainText('another tab');
+  await other.close();
+});

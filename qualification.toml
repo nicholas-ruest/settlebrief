@@ -17,7 +17,7 @@ note = "Against lazy stopping, settlement saves 0% of reads in outline mode. The
 [gates.domain_contexts_with_events_and_ports]
 met = false
 evidence = ""
-note = "Only the Workspace aggregate raises domain events; other contexts have none, and there are no repository port traits."
+note = "Only the Workspace aggregate raises domain events; other contexts have none. The only repository port is the workspace one."
 
 [gates.independent_review_and_test_writer]
 met = true

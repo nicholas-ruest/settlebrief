@@ -4,7 +4,7 @@ mod view;
 use sb_judgment::Verdict;
 use sb_kernel::{DomainError, Outcome};
 use sb_settlement::Goal;
-use sb_workspace::Workspace;
+use sb_workspace::{Restored, Workspace, WorkspaceRepository};
 use serde::Deserialize;
 pub use view::{view, View};
 
@@ -47,6 +47,15 @@ pub const HISTORY_LIMIT: usize = 50;
 pub struct Session {
     workspace: Option<Workspace>,
     history: Vec<Workspace>,
+    /// Set when saved work could be neither opened nor copied aside.
+    autosave_off: bool,
+}
+
+/// The view shown at start-up and anything the person must be told about it.
+#[derive(Debug, serde::Serialize)]
+pub struct Start {
+    pub view: View,
+    pub notice: Option<&'static str>,
 }
 
 fn none() -> DomainError {
@@ -138,6 +147,44 @@ impl Session {
         Ok(self.accept(Workspace::load(bytes)?))
     }
 
+    /// Resume stored work, or open the sample without destroying what is stored.
+    pub fn restore(&mut self, repository: &mut dyn WorkspaceRepository) -> Outcome<Start> {
+        let (workspace, notice) = match sb_workspace::restore(repository) {
+            Restored::Resumed(saved) => (*saved, None),
+            found => {
+                let notice = match found {
+                    Restored::Unreadable { kept: true } => Some(
+                        "Your saved outline could not be read, so the sample is shown. The unreadable copy was kept in this browser.",
+                    ),
+                    Restored::Unreadable { kept: false } => {
+                        self.autosave_off = true;
+                        Some("Your saved outline could not be read or copied aside. Autosave is off so the original is not overwritten.")
+                    }
+                    _ => None,
+                };
+                let sample = Workspace::open(SAMPLE_SOLICITATION, SAMPLE_EVIDENCE, SAMPLE_POLICY)?;
+                (sample, notice)
+            }
+        };
+        let view = self.accept(workspace);
+        Ok(Start { view, notice })
+    }
+
+    pub fn persist(&self, repository: &mut dyn WorkspaceRepository) -> Outcome<()> {
+        if self.autosave_off {
+            return Err(DomainError::new(
+                "autosave_off",
+                "autosave is off; use Save file",
+            ));
+        }
+        sb_workspace::store(repository, self.workspace.as_ref().ok_or_else(none)?)
+    }
+
+    /// Take up a save made by another tab.
+    pub fn adopt(&mut self, repository: &dyn WorkspaceRepository) -> Outcome<View> {
+        Ok(self.accept(sb_workspace::reopen(repository)?))
+    }
+
     pub fn docx(&self) -> Outcome<Vec<u8>> {
         let outline = view::outline(self.workspace.as_ref().ok_or_else(none)?);
         Ok(sb_docx::export(&outline, &sb_budget::plan(&outline)))
@@ -208,6 +255,62 @@ mod tests {
         s.apply(r#"{"type":"undo"}"#).unwrap();
         assert_eq!(s.save().unwrap(), before);
     }
+    #[derive(Default)]
+    struct Memory {
+        stored: Option<String>,
+        aside: Option<String>,
+        aside_fails: bool,
+    }
+    impl WorkspaceRepository for Memory {
+        fn read(&self) -> Outcome<Option<String>> {
+            Ok(self.stored.clone())
+        }
+        fn write(&mut self, stored: &str) -> Outcome<()> {
+            self.stored = Some(stored.into());
+            Ok(())
+        }
+        fn quarantine(&mut self, stored: &str) -> Outcome<()> {
+            if self.aside_fails {
+                return Err(DomainError::new("storage", "full"));
+            }
+            self.aside = Some(stored.into());
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn repository_resumes_stored_work() {
+        let mut repo = Memory::default();
+        let mut a = Session::default();
+        assert!(a.restore(&mut repo).unwrap().notice.is_none());
+        a.apply(r#"{"type":"settings","goal":"screen","citations":2}"#)
+            .unwrap();
+        a.persist(&mut repo).unwrap();
+        let b = Session::default().restore(&mut repo).unwrap();
+        assert_eq!(b.view.citations, 2);
+        assert!(!b.view.can_undo);
+    }
+
+    #[test]
+    fn unreadable_work_is_never_the_only_copy_overwritten() {
+        for aside_fails in [false, true] {
+            let mut repo = Memory {
+                stored: Some("garbage".into()),
+                aside: None,
+                aside_fails,
+            };
+            let mut s = Session::default();
+            assert!(s.restore(&mut repo).unwrap().notice.is_some());
+            assert_eq!(s.persist(&mut repo).is_err(), aside_fails);
+            let survivor = if aside_fails {
+                &repo.stored
+            } else {
+                &repo.aside
+            };
+            assert_eq!(survivor.as_deref(), Some("garbage"));
+        }
+    }
+
     #[test]
     fn restart_restores_view() {
         let mut a = Session::default();

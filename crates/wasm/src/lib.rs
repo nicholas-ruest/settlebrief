@@ -1,5 +1,7 @@
 //! wasm-bindgen surface. All behaviour lives in `sb-app`.
 #![forbid(unsafe_code)]
+#[cfg(target_arch = "wasm32")]
+mod storage;
 use sb_app::Session;
 use sb_kernel_error::to_js;
 use wasm_bindgen::prelude::*;
@@ -32,6 +34,26 @@ impl Engine {
     }
     pub fn save(&self) -> Result<Vec<u8>, JsValue> {
         self.0.save().map_err(to_js)
+    }
+    /// Start from browser storage. Returns `{view, notice}`.
+    #[cfg(target_arch = "wasm32")]
+    pub fn restore(&mut self) -> Result<String, JsValue> {
+        let start = self.0.restore(&mut storage::Local).map_err(to_js)?;
+        serde_json::to_string(&start).map_err(to_js)
+    }
+    #[cfg(target_arch = "wasm32")]
+    pub fn persist(&self) -> Result<(), JsValue> {
+        self.0.persist(&mut storage::Local).map_err(to_js)
+    }
+    /// Take up another tab's save and return the JSON view.
+    #[cfg(target_arch = "wasm32")]
+    pub fn adopt(&mut self) -> Result<String, JsValue> {
+        let view = self.0.adopt(&storage::Local).map_err(to_js)?;
+        Ok(sb_app::encode(&view))
+    }
+    #[cfg(target_arch = "wasm32")]
+    pub fn storage_key() -> String {
+        storage::KEY.into()
     }
     pub fn docx(&self) -> Result<Vec<u8>, JsValue> {
         self.0.docx().map_err(to_js)

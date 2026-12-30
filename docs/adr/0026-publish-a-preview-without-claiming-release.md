@@ -1,6 +1,8 @@
 # ADR 0026: Publish a preview without claiming release
 
-- Status: accepted (2026-12-29)
+- Status: superseded (2026-12-29, 22:30 EST)
+
+The run instruction now requires deployment only when every gate passes. CI enforces that: no preview is published.
 
 ## Context
 The full run contract needs three Ruvnet integrations, which no honest runtime role supplies here.

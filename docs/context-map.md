@@ -31,5 +31,5 @@ flowchart LR
 | Workspace | command, history | `Workspace` | a rejected command changes nothing | `workspace`, `app` · rejected_input_preserves_accepted_state |
 
 Known depth gaps: only the Workspace aggregate raises domain events
-(`sb_workspace::Event`); the other contexts raise none, and no context defines a
+(`sb_workspace::Event`); the other contexts raise none, and only the Workspace context defines a
 repository port trait.

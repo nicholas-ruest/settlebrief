@@ -65,6 +65,7 @@ There were 0 answer mismatches. Both sets of thresholds were written in `bench.t
 
 - **Invariant:** for any values of skipped pairs, the cited set (outline) or yes/no answer (screen) matches reading every eligible pair. Checked exhaustively for rows of width 4.
 - **Cost:** linear in candidate pairs.
+- **Why outlines cannot do better:** if verdicts are independent, preference order is binding and the answer must be exact, then every candidate ranked above the k-th supporting one has to be read (any of them might be a better citation), as do the k supporters. Stopping at the k-th support reads exactly those. Saving reads would need linked verdicts or a weaker goal.
 
 ## Set up and verify
 
@@ -80,7 +81,7 @@ cd web && npx playwright install chromium           # once, for browser tests
 
 ## Layout
 
-21 Rust crates, 11 [bounded contexts](docs/context-map.md) and 26 [decision records](docs/adr/README.md). `python3 scripts/inventory.py` prints the counts: 3,135 non-test Rust lines, 485 TypeScript presentation lines, no handwritten JavaScript.
+21 Rust crates, 11 [bounded contexts](docs/context-map.md) and 27 [decision records](docs/adr/README.md). `python3 scripts/inventory.py` prints the counts: 3,135 non-test Rust lines, 485 TypeScript presentation lines, no handwritten JavaScript.
 
 ## Privacy and security
 
@@ -93,7 +94,7 @@ Documents never leave the browser; the content security policy limits connection
 - A bid screen needs at least one mandatory requirement, and it is advice, not a decision.
 - Requirements come from modal verbs in pasted text. PDF and Word import are not supported.
 - Page estimates are planning hints, not layout.
-- Only the Workspace aggregate raises domain events, and there are no repository port traits, so the domain-depth target is only partly met.
+- Only the Workspace aggregate raises domain events, and the only repository port is for the workspace, so the domain-depth target is only partly met.
 - `cargo audit` reports 13 informational warnings (unmaintained or unsound transitive crates) and no vulnerabilities.
 - Eligibility and protobuf tooling make the WebAssembly about 4 MB (1.5 MB gzipped).
 - Settlement is a known certain-answer idea applied to a review workflow. No novelty or "first" claim is made.

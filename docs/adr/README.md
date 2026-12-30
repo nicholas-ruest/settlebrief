@@ -27,4 +27,5 @@
 | [0023](0023-small-screens-get-three-views.md) | Small screens get three views |
 | [0024](0024-load-monaco-only-for-the-rule-editor.md) | Load Monaco only for the rule editor |
 | [0025](0025-ship-the-patched-dompurify-inside-monaco.md) | Ship the patched DOMPurify inside Monaco |
-| [0026](0026-publish-a-preview-without-claiming-release.md) | Publish a preview without claiming release |
+| [0026](0026-publish-a-preview-without-claiming-release.md) | Publish a preview without claiming release (superseded) |
+| [0027](0027-reopen-rules-behind-a-repository-port.md) | Reopen rules live behind a repository port |

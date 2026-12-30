@@ -1,5 +1,7 @@
 //! Workspace aggregate. A command either yields a new valid state or changes nothing.
 #![forbid(unsafe_code)]
+mod repository;
+pub use repository::{reopen, restore, store, Restored, WorkspaceRepository};
 use sb_board::{corpus, Corpus};
 use sb_codec::{JudgmentRecord, NoteRecord, WorkspaceFile, VERSION};
 use sb_judgment::{Judgment, Ledger, Verdict};

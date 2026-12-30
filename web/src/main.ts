@@ -6,7 +6,6 @@ import { h } from './dom';
 import { margin, navigator as outlineNav, paper, progress, type Actions, type Selection } from './render';
 import type { RuleEditor } from './editor';
 
-const STORE = 'settlebrief.v1';
 type Pane = 'outline' | 'document' | 'evidence';
 
 let engine: Engine;
@@ -16,12 +15,9 @@ let pane: Pane = 'document';
 let problem = '';
 
 const root = document.getElementById('app') as HTMLElement;
-const toBase64 = (bytes: Uint8Array): string => btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
-const fromBase64 = (text: string): Uint8Array => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-
 function persist(): void {
   try {
-    localStorage.setItem(STORE, toBase64(engine.save()));
+    engine.persist();
   } catch {
     problem = 'This browser would not store your work. Use “Save file” before you close the tab.';
   }
@@ -239,9 +235,9 @@ document.addEventListener('keydown', (event) => {
 
 // Another tab saved: adopt its state rather than overwrite it on the next change.
 window.addEventListener('storage', (event) => {
-  if (event.key !== STORE || !event.newValue || !engine) return;
+  if (!engine || event.key !== Engine.storage_key() || !event.newValue) return;
   try {
-    view = JSON.parse(engine.load(fromBase64(event.newValue))) as View;
+    view = JSON.parse(engine.adopt()) as View;
     if (!view.rows.some((r) => r.requirement === selection.requirement)) selection = firstSelection();
     problem = 'Updated with changes made in another tab.';
     render();
@@ -251,23 +247,11 @@ window.addEventListener('storage', (event) => {
 async function boot(): Promise<void> {
   await init({ module_or_path: wasmUrl });
   engine = new Engine();
-  let restored = false;
-  const saved = (() => { try { return localStorage.getItem(STORE); } catch { return null; } })();
-  if (saved) {
-    try {
-      view = JSON.parse(engine.load(fromBase64(saved))) as View;
-      restored = true;
-    } catch {
-      // Keep the unreadable data; the sample must not overwrite the only copy.
-      try { localStorage.setItem(`${STORE}.unreadable`, saved); } catch { /* storage is full or blocked */ }
-      problem = 'Your saved outline could not be read, so the sample is shown. The unreadable copy was kept in this browser.';
-    }
-  }
-  if (!restored) {
-    const note = problem;
-    run({ type: 'sample' });
-    problem = note;
-  }
+  const start = JSON.parse(engine.restore()) as { view: View; notice: string | null };
+  view = start.view;
+  problem = start.notice ?? '';
+  // A refusal here is already explained by the notice.
+  try { engine.persist(); } catch { problem ||= 'This browser would not store your work. Use “Save file” before you close the tab.'; }
   selection = firstSelection();
   render();
 }

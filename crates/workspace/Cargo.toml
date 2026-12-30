@@ -14,3 +14,4 @@ sb-judgment = { path = "../judgment", version = "0.1.0" }
 sb-settlement = { path = "../settlement", version = "0.1.0" }
 sb-codec = { path = "../codec", version = "0.1.0" }
 serde.workspace = true
+base64 = "0.22"

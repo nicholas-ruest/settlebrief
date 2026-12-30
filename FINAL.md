@@ -1,4 +1,4 @@
-# Settlebrief: final receipt (2026-12-29, slot 5)
+# Settlebrief: final receipt (2026-12-29, slot 5, independently verified)
 
 **Result: INCOMPLETE. Not deployed. Not a successful build under the nightly contract.**
 
@@ -11,47 +11,59 @@ Compared with 16 successful ledger entries and the other slots' choices in [docs
 ## Concept and mechanism
 A document-first editor: outline navigator, typeset outline, and an evidence margin where choosing a verdict visibly binds a source item to a requirement. A verdict is requested only if it can still change the answer, adapting [Farsight](https://arxiv.org/abs/2612.38503) (23 December 2026). No Farsight code is used and no novelty is claimed.
 
-## Held-out result (synthetic, 500 scenarios each, 0 answer mismatches)
+## Held-out result (synthetic, 500 scenarios each, 0 answer mismatches; reproduced by the verifier)
 | Comparison | Baseline reads | App reads | Fewer |
 |---|---|---|---|
 | Outline vs stop at first support | 35,985 | 35,985 | **0%** |
 | Bid screen order vs document order | 478 | 138 | 71.1% |
 | Outline vs reading everything | 60,864 | 35,991 | 40.9% |
 
-The mechanism does not beat a sensible baseline for outlines. This is why the frontier gate is unmet.
+The outline result is not a tuning problem. With independent verdicts, binding preference order and exact answers, every candidate ranked above the k-th supporting one must be read, as must the k supporters, and stopping there reads exactly those. This is an argument, not a citation. A search of 22-29 December sources found no method that qualifies; it was keyword-based and partial. A winning mechanism needs a different product question (linked verdicts, or existence-only screening with likelihood estimates), which was not built tonight.
 
 ## Integrations
-- Enterprise, 3 of 3: Meta starlark-rust 0.14.3 (`e6bcc4ef`), Anthropic buffa 0.10.0 (`bf467e17`), Microsoft monaco-editor 0.58.0 (`a310cd1f`). Accept, reject and removal behaviour are tabled in the [README](README.md).
-- Official Ruvnet, **0 of 3**: no eligible project had an honest runtime role.
+- Enterprise, 3 of 3: Meta starlark-rust 0.14.3 (`e6bcc4ef`), Anthropic buffa 0.10.0 (`bf467e17`), Microsoft monaco-editor 0.58.0 (`a310cd1f`). The verifier matched all three revisions to the upstream release tags.
+- Official Ruvnet, **0 of 3**. The author's search record was incomplete; [the second pass](docs/selections.md#ruvnet-search-record) covers `rvm`, `ruflo` and `metaharness`. None was added, because none had a role that does real work here.
+
+## Changed during verification
+- Short requirement titles replace truncated ones in the outline navigator.
+- The evidence card names the source, the requirement and the relation between them.
+- The Export menu closes on Escape or an outside click and returns focus.
+- Long unbroken text wraps. A verdict label that broke across two lines was fixed.
+- **Data-loss defect fixed:** if the copy of unreadable saved work could not be set aside, the sample could be autosaved over the original. Restore rules moved from TypeScript to a Rust repository port; autosave now turns off in that case (ADR 0027).
+- Corrected the package repository URL, and marked the preview-publishing ADR 0026 superseded.
+
+These changes have tests but no separate reviewer. The earlier independent review and test writing covered the author's code ([docs/review.md](docs/review.md)).
 
 ## Implementation
-21 Rust crates, 11 bounded contexts, 26 ADRs. 3,095 non-test Rust lines, 469 TypeScript presentation lines, no handwritten JavaScript. Rust compiles to WebAssembly; the page runs entirely in the browser. MIT license.
-
-An independent reviewer and a separate test writer found defects that were then fixed ([docs/review.md](docs/review.md)). The fixes were not re-reviewed.
+21 Rust crates, 11 documented bounded contexts, 27 ADRs. 3,279 non-test Rust lines, 470 TypeScript lines, no handwritten JavaScript (87.5% Rust). MIT license. The crate and context counts are documented, but domain depth is **not** met.
 
 ## Validation
-One command, `./scripts/validate.sh`, locally and in CI. Exit status is nonzero.
+`./scripts/validate.sh`, run locally and by CI, exits nonzero.
 
 | Stage | Result |
 |---|---|
 | inventory, SVG, format, warning-denied Clippy | pass |
 | Rust tests, release build, docs, unsafe-code scan, RustSec | pass (RustSec: informational warnings only) |
 | held-out benchmark, contract drift | pass |
-| frontend install, WASM build, typecheck, lint, unit tests, build, production dependency audit | pass |
-| browser journeys and WCAG A/AA scan, desktop and mobile | 18 pass |
+| frontend install, WASM build, typecheck, lint, 5 unit tests, build, production dependency audit | pass |
+| browser journeys and WCAG A/AA scan, desktop and mobile | 26 pass |
 | release qualification | **FAIL, 3 gates** |
 
-Unmet: three Ruvnet integrations; a fresh frontier mechanism with a winning disjoint holdout; domain events and repository ports across contexts.
+Unmet: three Ruvnet integrations; a qualifying frontier mechanism with a winning disjoint holdout; domain events and repository ports across contexts.
 
 ## Browser evidence
-[Desktop](docs/screenshots/desktop.png) · [mobile outline](docs/screenshots/mobile-outline.png) · [mobile evidence](docs/screenshots/mobile-evidence.png) · [Playwright trace](docs/evidence/desktop-bind-trace.zip) (stack file and WebAssembly body removed). The blob SHAs of these four files on `main` matched the local files.
+[Desktop](docs/screenshots/desktop.png), [mobile outline](docs/screenshots/mobile-outline.png), [mobile evidence](docs/screenshots/mobile-evidence.png), [Playwright trace](docs/evidence/desktop-bind-trace.zip). Regenerated from the production build and inspected. Their blob SHAs on `main` match the local files. Overflow, keyboard, focus return and the main editing journey were tested against a **local** production build only, because nothing is deployed.
 
 ## Exact receipt
-- Validated source commit: `0b29668a160a25c0c12d3e06971cacdce85cb7d8`
-- Hosted run: [52667094465](https://github.com/nicholas-ruest/settlebrief-dream-machine-20261229/actions/runs/52667094465): `validate` failed at release qualification, `deploy` skipped
-- Evidence artifact `evidence-0b29668a…`, digest `sha256:b054d5511edb2a79c35de94446a0b574a7643209db408ae14fbe4001a74183f3`
+- Validated source commit: `306910da4f06ae262ec0ad770ec750fb835b16e3` (default branch `main` when checked)
+- Hosted run: [52671135177](https://github.com/nicholas-ruest/settlebrief-dream-machine-20261229/actions/runs/52671135177): `validate` failed at release qualification, `deploy` skipped
+- Evidence artifact `evidence-306910da…`, digest `sha256:244dd155f9dd171ae978b4d85a5d800bc897f5934eaa0a29d7d801fcccf3ec6f`
 - Live URL: none (Pages returns 404). Deployed SHA: none.
-- Adding this receipt creates a later, documentation-only commit whose CI fails the same way by design.
+- The repository is public and loads anonymously.
+- This receipt and a note in `docs/review.md` are a later documentation-only commit; its CI fails the same way by design.
+
+Not counted as a delivery: no ledger entry and no Core Memory outcome.
 
 ## Limitations
-Candidates are lexical and capped at 8 per requirement, so a gap means "no eligible match found". Eligibility rules are conditions only. No PDF or Word import. Page counts are estimates. The WebAssembly is about 4 MB (1.5 MB gzipped). No real consultant has used or measured it. See [README](README.md#limits-and-non-claims).
+- The live Core Memory service did not connect in the verification session; the saved retrieval from the start of the run was used. Prior builds were compared through their ledger records, not by opening their applications.
+- Candidates are lexical and capped at 8 per requirement, so a gap means "no eligible match found". Eligibility rules are conditions only. No PDF or Word import. Page counts are estimates. The WebAssembly is about 4 MB. No real consultant has used or measured it.

@@ -25,3 +25,6 @@ The test writer's 600 randomised cases found pruned reading identical to reading
 The reviewer also showed that the first benchmark baseline was unfair: against stopping at the first support, settlement saves nothing in outline mode. That is now the headline result in the README.
 
 The fixes above were not re-reviewed independently.
+
+Changes made after this review (short titles, the source-to-requirement strip, menu focus,
+the workspace repository port and its browser adapter) have tests but no separate reviewer.

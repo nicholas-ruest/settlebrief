@@ -1,0 +1,23 @@
+syntax = "proto3";
+package settlebrief.v1;
+
+message JudgmentRecord {
+  string requirement_digest = 1;
+  string evidence_digest = 2;
+  uint32 verdict = 3;
+  string note = 4;
+}
+message NoteRecord {
+  string requirement_digest = 1;
+  string note = 2;
+}
+message WorkspaceFile {
+  uint32 version = 1;
+  string solicitation = 2;
+  string evidence = 3;
+  string policy = 4;
+  uint32 goal = 5;
+  uint32 citations = 6;
+  repeated JudgmentRecord judgments = 7;
+  repeated NoteRecord notes = 8;
+}

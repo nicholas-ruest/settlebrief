@@ -1,0 +1,16 @@
+[package]
+name = "sb-workspace"
+description = "Workspace aggregate with atomic commands"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+sb-kernel = { path = "../kernel", version = "0.1.0" }
+sb-board = { path = "../board", version = "0.1.0" }
+sb-judgment = { path = "../judgment", version = "0.1.0" }
+sb-settlement = { path = "../settlement", version = "0.1.0" }
+sb-codec = { path = "../codec", version = "0.1.0" }
+serde.workspace = true

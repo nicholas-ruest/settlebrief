@@ -10,3 +10,8 @@ publish.workspace = true
 [dependencies]
 sb-kernel = { path = "../kernel", version = "0.1.0" }
 buffa.workspace = true
+
+[build-dependencies]
+buffa-build.workspace = true
+buffa.workspace = true
+protox.workspace = true

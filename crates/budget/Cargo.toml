@@ -10,3 +10,6 @@ publish.workspace = true
 [dependencies]
 sb-outline = { path = "../outline", version = "0.1.0" }
 serde.workspace = true
+
+[dev-dependencies]
+sb-coverage = { path = "../coverage", version = "0.1.0" }

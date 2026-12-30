@@ -1,0 +1,6 @@
+# Preregistered before the first held-out run (2026-12-29).
+# Development seeds: 1..51 (unit test). Held-out seeds: 90000..90500.
+# Baseline: ordinary pushdown = read every policy-eligible pair.
+# Pass requires zero answer mismatches and at least these read reductions.
+outline_k1_min_reduction_percent = 25
+screen_min_reduction_percent = 40

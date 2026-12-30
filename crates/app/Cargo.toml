@@ -1,0 +1,23 @@
+[package]
+name = "sb-app"
+description = "JSON command boundary and view contract"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+sb-kernel = { path = "../kernel", version = "0.1.0" }
+sb-board = { path = "../board", version = "0.1.0" }
+sb-workspace = { path = "../workspace", version = "0.1.0" }
+sb-judgment = { path = "../judgment", version = "0.1.0" }
+sb-settlement = { path = "../settlement", version = "0.1.0" }
+sb-review = { path = "../review", version = "0.1.0" }
+sb-coverage = { path = "../coverage", version = "0.1.0" }
+sb-outline = { path = "../outline", version = "0.1.0" }
+sb-budget = { path = "../budget", version = "0.1.0" }
+sb-docx = { path = "../docx", version = "0.1.0" }
+sb-markdown = { path = "../markdown", version = "0.1.0" }
+serde.workspace = true
+serde_json.workspace = true

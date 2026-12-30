@@ -66,7 +66,7 @@ There were 0 answer mismatches. Both sets of thresholds were written in `bench.t
 
 ## Set up and verify
 
-Needs Rust 1.99.1 (pinned), Node 22, `wasm-pack` and `cargo-audit`.
+Needs Rust 1.99.1 (pinned), Node 22, `wasm-pack`, `cargo-audit`, `unzip` and `xmllint` (`libxml2-utils` on Ubuntu).
 
 ```bash
 cd web && npm ci && npm run wasm && npm run dev     # run locally

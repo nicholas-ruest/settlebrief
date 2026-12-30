@@ -29,4 +29,5 @@ step "wasm + frontend"
   grep -q '3\.5\.2' dist/assets/editor-*.js
   ! grep -q '3\.4\.17' dist/assets/editor-*.js
   npm run e2e )
+step "release qualification"; python3 -I scripts/qualify.py
 step "passed"

@@ -1,4 +1,4 @@
-name: validate-and-preview
+name: validate-and-deploy
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: preview-${{ github.ref }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   validate:
@@ -42,6 +42,7 @@ jobs:
           name: evidence-${{ github.sha }}
           path: evidence/
       - uses: actions/upload-pages-artifact@v3
+        if: success()
         with: { path: web/dist }
   deploy:
     needs: validate

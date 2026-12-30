@@ -2,11 +2,11 @@
 
 **Build a solicitation response outline with cited proof, and read only the evidence that can still change it.**
 
-[Open the live preview](https://nicholas-ruest.github.io/settlebrief-dream-machine-20261229/) · no account, nothing uploaded · MIT
+No account, nothing uploaded · MIT · **No live demo yet:** deployment is blocked until every release gate passes.
 
 A consultant starting a proposal has a solicitation and a library of past work. The slow, error-prone part is checking every requirement against every plausible item. Settlebrief extracts the requirements, proposes candidates, applies your firm's eligibility rule, and then asks you about a pair only if your answer could change what gets cited. Gaps and unread work stay labelled, and the outline exports to Word or Markdown.
 
-> **Status: a working preview, not a counted release.** The nightly build contract this comes from requires three Ruvnet integrations; this application has none, because no eligible project had an honest runtime role. Other shortfalls are listed under [Limits](#limits-and-non-claims).
+> **Status: INCOMPLETE. CI fails on purpose at the release qualification step.** The nightly build contract this comes from requires three Ruvnet integrations; this application has none, because no eligible project had an honest runtime role. Other shortfalls are listed under [Limits](#limits-and-non-claims).
 
 ![Desktop: a citation bound under a requirement](docs/screenshots/desktop.png)
 
@@ -72,7 +72,7 @@ cd web && npx playwright install chromium           # once, for browser tests
 ./scripts/validate.sh                               # the one fixed validation command
 ```
 
-`validate.sh` runs inventory and SVG checks, format, warning-denied Clippy, tests, release build, docs, the unsafe-code scan, RustSec, the held-out benchmark, contract drift, then a locked frontend install, WASM build, typecheck, lint, unit tests, production build, production dependency audit and the browser journeys. CI runs the same command on each commit, and deploys only if it passes. The live site's `version.txt` names the commit it was built from.
+`validate.sh` runs inventory and SVG checks, format, warning-denied Clippy, tests, release build, docs, the unsafe-code scan, RustSec, the held-out benchmark, contract drift, then a locked frontend install, WASM build, typecheck, lint, unit tests, production build, production dependency audit and the browser journeys. CI runs the same command on each commit and deploys only if it passes, including the release qualification in `qualification.toml`.
 
 ## Layout
 

@@ -1,0 +1,29 @@
+# Release qualification record. scripts/qualify.py fails unless every entry is
+# true AND its evidence file exists. Flip a value only with that evidence.
+[gates.three_enterprise_integrations]
+met = true
+evidence = "README.md"
+
+[gates.three_ruvnet_integrations]
+met = false
+evidence = ""
+note = "0 of 3 integrated."
+
+[gates.fresh_frontier_mechanism_on_disjoint_holdout]
+met = false
+evidence = ""
+note = "Current mechanism adapts a classical certain-answer idea; baseline is too weak and data is synthetic."
+
+[gates.domain_contexts_with_events_and_ports]
+met = false
+evidence = ""
+note = "No explicit domain events or repository ports."
+
+[gates.independent_review_and_test_writer]
+met = false
+evidence = ""
+note = "Reviewer did not finish."
+
+[gates.cooldown_and_peer_comparison]
+met = false
+evidence = ""

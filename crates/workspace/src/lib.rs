@@ -9,6 +9,32 @@ use std::collections::BTreeMap;
 
 pub const MAX_CITATIONS: usize = 3;
 
+/// What an accepted command changed, in domain terms.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Event {
+    VerdictRecorded {
+        requirement: String,
+        evidence: String,
+        verdict: Verdict,
+    },
+    VerdictRetracted {
+        requirement: String,
+        evidence: String,
+    },
+    NoteChanged {
+        requirement: String,
+    },
+    GoalChanged {
+        goal: Goal,
+        citations: usize,
+    },
+    /// Sources changed; `detached` verdicts no longer match any eligible pair.
+    SourcesRevised {
+        requirements: usize,
+        detached: usize,
+    },
+}
+
 #[derive(Debug, Clone)]
 pub struct Workspace {
     pub solicitation_text: String,
@@ -20,6 +46,8 @@ pub struct Workspace {
     /// Consultant notes keyed by requirement digest.
     pub notes: BTreeMap<String, String>,
     pub corpus: Corpus,
+    /// Event raised by the command that produced this state.
+    pub event: Option<Event>,
 }
 
 impl Workspace {
@@ -33,6 +61,7 @@ impl Workspace {
             citations: 1,
             ledger: Ledger::default(),
             notes: BTreeMap::new(),
+            event: None,
         })
     }
 
@@ -43,7 +72,26 @@ impl Workspace {
         self.solicitation_text = solicitation.into();
         self.evidence_text = evidence.into();
         self.policy = policy.into();
+        self.event = Some(Event::SourcesRevised {
+            requirements: self.corpus.requirements.len(),
+            detached: self.detached(),
+        });
         Ok(())
+    }
+
+    /// Verdicts kept on file that no current eligible pair matches.
+    pub fn detached(&self) -> usize {
+        let corpus = &self.corpus;
+        let live = corpus
+            .requirements
+            .iter()
+            .zip(&corpus.eligible)
+            .flat_map(|(r, items)| items.iter().map(move |&i| (r, &corpus.evidence[i])))
+            .filter(|(r, e)| self.ledger.get(&r.digest, &e.digest).is_some())
+            .map(|(r, e)| (&r.digest, &e.digest))
+            .collect::<std::collections::BTreeSet<_>>()
+            .len();
+        self.ledger.iter().count().saturating_sub(live)
     }
 
     fn pair(&self, requirement_id: &str, evidence_id: &str) -> Outcome<(String, String)> {

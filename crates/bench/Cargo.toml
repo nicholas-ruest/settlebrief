@@ -8,5 +8,6 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+sb-review = { path = "../review", version = "0.1.0" }
 sb-judgment = { path = "../judgment", version = "0.1.0" }
 sb-settlement = { path = "../settlement", version = "0.1.0" }

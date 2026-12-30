@@ -1510,6 +1510,7 @@ name = "sb-bench"
 version = "0.1.0"
 dependencies = [
  "sb-judgment",
+ "sb-review",
  "sb-settlement",
 ]
 

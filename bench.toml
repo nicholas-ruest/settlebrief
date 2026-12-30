@@ -4,3 +4,12 @@
 # Pass requires zero answer mismatches and at least these read reductions.
 outline_k1_min_reduction_percent = 25
 screen_min_reduction_percent = 40
+
+# Second preregistration, 2026-12-29 21:30 EST, before these seeds were ever run.
+# The first baseline (read everything) is weak. Strong baseline: read in
+# preference order, stop a row at its k-th Supports ("lazy stop").
+# Held-out seeds 200000..200500, never used for development or the first run.
+# H1 outline k=1: settlement vs lazy stop. Expected 0% (same reads); report only.
+# H2 screen: the app's thinnest-row-first order vs document-order lazy stop that
+#    also stops at a settled answer. Pass: >=10% fewer reads, 0 mismatches.
+screen_order_min_reduction_percent = 10

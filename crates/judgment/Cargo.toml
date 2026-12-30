@@ -1,0 +1,12 @@
+[package]
+name = "sb-judgment"
+description = "Consultant judgment ledger context"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+sb-kernel = { path = "../kernel", version = "0.1.0" }
+serde.workspace = true

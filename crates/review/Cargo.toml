@@ -1,0 +1,12 @@
+[package]
+name = "sb-review"
+description = "Review queue and effort accounting"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+sb-settlement = { path = "../settlement", version = "0.1.0" }
+serde.workspace = true

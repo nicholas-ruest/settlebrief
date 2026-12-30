@@ -1,0 +1,17 @@
+[package]
+name = "sb-eligibility"
+description = "Starlark eligibility policy context"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+sb-kernel = { path = "../kernel", version = "0.1.0" }
+sb-evidence = { path = "../evidence", version = "0.1.0" }
+sb-requirements = { path = "../requirements", version = "0.1.0" }
+starlark.workspace = true
+
+[dev-dependencies]
+sb-solicitation = { path = "../solicitation", version = "0.1.0" }

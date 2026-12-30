@@ -1,0 +1,12 @@
+[package]
+name = "sb-codec"
+description = "Protobuf workspace file codec (buffa)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+sb-kernel = { path = "../kernel", version = "0.1.0" }
+buffa.workspace = true

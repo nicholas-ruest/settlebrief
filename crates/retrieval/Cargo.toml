@@ -1,0 +1,17 @@
+[package]
+name = "sb-retrieval"
+description = "Lexical candidate retrieval"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+sb-text = { path = "../text", version = "0.1.0" }
+sb-evidence = { path = "../evidence", version = "0.1.0" }
+sb-requirements = { path = "../requirements", version = "0.1.0" }
+serde.workspace = true
+
+[dev-dependencies]
+sb-solicitation = { path = "../solicitation", version = "0.1.0" }

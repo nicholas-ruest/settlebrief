@@ -1,0 +1,13 @@
+[package]
+name = "sb-coverage"
+description = "Requirement coverage context"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+sb-judgment = { path = "../judgment", version = "0.1.0" }
+sb-settlement = { path = "../settlement", version = "0.1.0" }
+serde.workspace = true

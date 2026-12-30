@@ -67,15 +67,29 @@ pub fn assemble(solicitation: &Solicitation, lines: &[Line<'_>]) -> Outline {
                         .cited
                         .iter()
                         .filter_map(|&i| l.candidates.get(i))
-                        .map(|e| Citation { evidence_id: e.id.clone(), title: e.title.clone(), year: e.year, millipages: e.millipages, digest: e.digest.clone() })
+                        .map(|e| Citation {
+                            evidence_id: e.id.clone(),
+                            title: e.title.clone(),
+                            year: e.year,
+                            millipages: e.millipages,
+                            digest: e.digest.clone(),
+                        })
                         .collect(),
                     note: l.note.to_string(),
                 })
                 .collect();
-            (!entries.is_empty()).then(|| Part { number: section.number.clone(), title: section.title.clone(), entries })
+            (!entries.is_empty()).then(|| Part {
+                number: section.number.clone(),
+                title: section.title.clone(),
+                entries,
+            })
         })
         .collect();
-    Outline { title: solicitation.title.clone(), page_limit: solicitation.page_limit, parts }
+    Outline {
+        title: solicitation.title.clone(),
+        page_limit: solicitation.page_limit,
+        parts,
+    }
 }
 
 /// Plain-language label that never turns unread into supported.
@@ -94,10 +108,22 @@ mod tests {
     use super::*;
     #[test]
     fn open_entries_are_flagged_and_sections_grouped() {
-        let s = sb_solicitation::parse("## 1 A\nThe vendor shall plan.\n## 2 B\nNothing here.").unwrap();
+        let s = sb_solicitation::parse("## 1 A\nThe vendor shall plan.\n## 2 B\nNothing here.")
+            .unwrap();
         let r = sb_requirements::extract(&s).unwrap();
-        let c = Coverage { status: Status::Open, cited: vec![] };
-        let o = assemble(&s, &[Line { requirement: &r[0], coverage: &c, candidates: vec![], note: "" }]);
+        let c = Coverage {
+            status: Status::Open,
+            cited: vec![],
+        };
+        let o = assemble(
+            &s,
+            &[Line {
+                requirement: &r[0],
+                coverage: &c,
+                candidates: vec![],
+                note: "",
+            }],
+        );
         assert_eq!(o.parts.len(), 1);
         assert!(label(o.parts[0].entries[0].status).starts_with("UNREVIEWED"));
     }

@@ -22,15 +22,35 @@ fn paragraph(style: &str, text: &str) -> String {
 
 fn document(outline: &Outline, budget: &Budget) -> String {
     let mut body = paragraph("Title", &outline.title);
-    let limit = budget.limit.map_or("no stated limit".into(), |l| format!("limit {}", l / 1000));
-    body += &paragraph("Normal", &format!("Estimated pages: {:.1} ({limit})", f64::from(budget.estimated) / 1000.0));
+    let limit = budget
+        .limit
+        .map_or("no stated limit".into(), |l| format!("limit {}", l / 1000));
+    body += &paragraph(
+        "Normal",
+        &format!(
+            "Estimated pages: {:.1} ({limit})",
+            f64::from(budget.estimated) / 1000.0
+        ),
+    );
     for part in &outline.parts {
         body += &paragraph("Heading1", &format!("{} {}", part.number, part.title));
         for e in &part.entries {
-            body += &paragraph("Heading2", &format!("{} [{}]", e.requirement_id, label(e.status)));
+            body += &paragraph(
+                "Heading2",
+                &format!("{} [{}]", e.requirement_id, label(e.status)),
+            );
             body += &paragraph("Quote", &e.requirement);
             for c in &e.citations {
-                body += &paragraph("Normal", &format!("Evidence {}: {} ({}), source {}", c.evidence_id, c.title, c.year, &c.digest[..c.digest.len().min(12)]));
+                body += &paragraph(
+                    "Normal",
+                    &format!(
+                        "Evidence {}: {} ({}), source {}",
+                        c.evidence_id,
+                        c.title,
+                        c.year,
+                        &c.digest[..c.digest.len().min(12)]
+                    ),
+                );
             }
             if !e.note.is_empty() {
                 body += &paragraph("Normal", &format!("Note: {}", e.note));
@@ -118,8 +138,14 @@ pub fn export(outline: &Outline, budget: &Budget) -> Vec<u8> {
     };
     zip(&[
         ("[Content_Types].xml", types.to_string()),
-        ("_rels/.rels", rel("rId1", "officeDocument", "word/document.xml")),
-        ("word/_rels/document.xml.rels", rel("rId1", "styles", "styles.xml")),
+        (
+            "_rels/.rels",
+            rel("rId1", "officeDocument", "word/document.xml"),
+        ),
+        (
+            "word/_rels/document.xml.rels",
+            rel("rId1", "styles", "styles.xml"),
+        ),
         ("word/document.xml", document(outline, budget)),
         ("word/styles.xml", styles()),
     ])
@@ -131,7 +157,11 @@ mod tests {
     #[test]
     fn crc_matches_known_vector_and_text_is_escaped() {
         assert_eq!(crc32(b"123456789"), 0xCBF4_3926);
-        let o = Outline { title: "A<B> & \"C\"\u{1}".into(), page_limit: None, parts: vec![] };
+        let o = Outline {
+            title: "A<B> & \"C\"\u{1}".into(),
+            page_limit: None,
+            parts: vec![],
+        };
         let b = sb_budget::plan(&o);
         let bytes = export(&o, &b);
         assert_eq!(&bytes[..2], b"PK");

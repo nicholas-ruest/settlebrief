@@ -12,7 +12,10 @@ use starlark::syntax::{AstModule, Dialect};
 pub const MAX_POLICY_BYTES: usize = 4_000;
 
 fn fail(e: impl std::fmt::Display) -> DomainError {
-    DomainError::new("bad_policy", e.to_string().chars().take(400).collect::<String>())
+    DomainError::new(
+        "bad_policy",
+        e.to_string().chars().take(400).collect::<String>(),
+    )
 }
 
 /// Starlark string literal. JSON string escapes are valid Starlark for cleaned text.
@@ -20,7 +23,10 @@ fn quote(value: &str) -> String {
     let mut out = String::from("\"");
     for c in value.chars() {
         match c {
-            '"' | '\\' => { out.push('\\'); out.push(c); }
+            '"' | '\\' => {
+                out.push('\\');
+                out.push(c);
+            }
             '\n' => out.push_str("\\n"),
             c if c.is_control() => out.push(' '),
             c => out.push(c),
@@ -31,7 +37,11 @@ fn quote(value: &str) -> String {
 }
 
 fn requirement_literal(r: &Requirement) -> String {
-    let obligation = if r.obligation == Obligation::Must { "must" } else { "should" };
+    let obligation = if r.obligation == Obligation::Must {
+        "must"
+    } else {
+        "should"
+    };
     format!("{{\"id\": {}, \"section\": {}, \"obligation\": \"{obligation}\", \"points\": {}, \"text\": {}}}",
         quote(&r.id), quote(&r.section), r.points, quote(&r.text))
 }
@@ -43,12 +53,23 @@ fn evidence_literal(e: &Evidence) -> String {
 
 /// Evaluate `eligible(req, ev)` for each listed evidence item under strict bounds.
 /// No `load`, bounded ticks, heap and call depth. The result must be a bool.
-pub fn evaluate(policy: &str, requirement: &Requirement, items: &[&Evidence]) -> Outcome<Vec<bool>> {
+pub fn evaluate(
+    policy: &str,
+    requirement: &Requirement,
+    items: &[&Evidence],
+) -> Outcome<Vec<bool>> {
     if policy.len() > MAX_POLICY_BYTES {
-        return Err(DomainError::new("bad_policy", format!("policy exceeds {MAX_POLICY_BYTES} bytes")));
+        return Err(DomainError::new(
+            "bad_policy",
+            format!("policy exceeds {MAX_POLICY_BYTES} bytes"),
+        ));
     }
     let list: Vec<String> = items.iter().map(|e| evidence_literal(e)).collect();
-    let call = format!("\n[eligible({}, ev) for ev in [{}]]\n", requirement_literal(requirement), list.join(", "));
+    let call = format!(
+        "\n[eligible({}, ev) for ev in [{}]]\n",
+        requirement_literal(requirement),
+        list.join(", ")
+    );
     let source = format!("{policy}{call}");
     let ast = AstModule::parse("eligibility.star", source, &Dialect::Standard).map_err(fail)?;
     let globals = Globals::standard();
@@ -61,7 +82,10 @@ pub fn evaluate(policy: &str, requirement: &Requirement, items: &[&Evidence]) ->
         Ok::<String, starlark::Error>(value.to_repr())
     })
     .map_err(fail)?;
-    let inner = rendered.strip_prefix('[').and_then(|s| s.strip_suffix(']')).ok_or_else(|| fail("policy did not produce a list"))?;
+    let inner = rendered
+        .strip_prefix('[')
+        .and_then(|s| s.strip_suffix(']'))
+        .ok_or_else(|| fail("policy did not produce a list"))?;
     let out: Vec<bool> = inner
         .split(", ")
         .filter(|s| !s.is_empty())
@@ -83,13 +107,20 @@ mod tests {
     fn fixtures() -> (Requirement, Vec<Evidence>) {
         let s = sb_solicitation::parse("## 1 X\nThe vendor shall migrate \"records\".").unwrap();
         let r = sb_requirements::extract(&s).unwrap().remove(0);
-        let e = sb_evidence::parse("## Old | id: A | year: 2019\nx\n## New | id: B | year: 2025\ny").unwrap();
+        let e =
+            sb_evidence::parse("## Old | id: A | year: 2019\nx\n## New | id: B | year: 2025\ny")
+                .unwrap();
         (r, e)
     }
     #[test]
     fn filters_by_year() {
         let (r, e) = fixtures();
-        let got = evaluate("def eligible(req, ev):\n    return ev[\"year\"] >= 2022\n", &r, &[&e[0], &e[1]]).unwrap();
+        let got = evaluate(
+            "def eligible(req, ev):\n    return ev[\"year\"] >= 2022\n",
+            &r,
+            &[&e[0], &e[1]],
+        )
+        .unwrap();
         assert_eq!(got, vec![false, true]);
     }
     #[test]

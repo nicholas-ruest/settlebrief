@@ -30,7 +30,10 @@ pub fn assess(row: &Row, states: &[CellState], k: usize) -> Coverage {
     let cited = answer(&row.cells, k);
     let status = if states.contains(&CellState::Needed) {
         Status::Open
-    } else if cited.iter().any(|&i| row.cells[i] == Some(Verdict::Supports)) {
+    } else if cited
+        .iter()
+        .any(|&i| row.cells[i] == Some(Verdict::Supports))
+    {
         Status::Covered
     } else if states.contains(&CellState::Irrelevant) {
         Status::Skipped
@@ -47,7 +50,10 @@ mod tests {
     use super::*;
     use sb_settlement::{classify, Goal};
     fn status(cells: &[Option<Verdict>]) -> Status {
-        let row = Row { mandatory: true, cells: cells.to_vec() };
+        let row = Row {
+            mandatory: true,
+            cells: cells.to_vec(),
+        };
         let states = classify(std::slice::from_ref(&row), Goal::Outline, 1);
         assess(&row, &states[0], 1).status
     }

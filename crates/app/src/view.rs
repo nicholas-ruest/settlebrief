@@ -10,6 +10,13 @@ use serde::Serialize;
 #[derive(Debug, Clone, Serialize)]
 pub struct Cell {
     pub evidence: String,
+    pub title: String,
+    pub body: String,
+    pub kind: String,
+    pub sector: String,
+    pub year: u32,
+    pub millipages: u32,
+    pub source: String,
     pub state: CellState,
     pub verdict: Option<sb_judgment::Verdict>,
     pub cited: bool,
@@ -18,27 +25,40 @@ pub struct Cell {
 #[derive(Debug, Clone, Serialize)]
 pub struct RowView {
     pub requirement: String,
+    pub section: String,
+    pub points: u32,
     pub text: String,
     pub mandatory: bool,
     pub status: sb_coverage::Status,
     pub cells: Vec<Cell>,
-    pub excluded: Vec<String>,
+    pub excluded: Vec<Excluded>,
     pub note: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Excluded {
+    pub evidence: String,
+    pub title: String,
+    pub year: u32,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct SectionView {
+    pub number: String,
+    pub title: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Ask {
     pub requirement: String,
-    pub requirement_text: String,
     pub evidence: String,
-    pub evidence_title: String,
-    pub evidence_body: String,
-    pub evidence_year: u32,
 }
 
 #[derive(Debug, Serialize)]
 pub struct View {
     pub title: String,
+    pub can_undo: bool,
+    pub sections: Vec<SectionView>,
     pub goal: Goal,
     pub citations: usize,
     pub screen: Option<bool>,
@@ -85,6 +105,8 @@ pub fn view(ws: &Workspace) -> View {
         .enumerate()
         .map(|(i, r)| RowView {
             requirement: r.id.clone(),
+            section: r.section.clone(),
+            points: r.points,
             text: r.text.clone(),
             mandatory: b.rows[i].mandatory,
             status: b.coverage[i].status,
@@ -93,31 +115,49 @@ pub fn view(ws: &Workspace) -> View {
                 .enumerate()
                 .map(|(j, &e)| Cell {
                     evidence: c.evidence[e].id.clone(),
+                    title: c.evidence[e].title.clone(),
+                    body: c.evidence[e].body.clone(),
+                    kind: c.evidence[e].kind.clone(),
+                    sector: c.evidence[e].sector.clone(),
+                    year: c.evidence[e].year,
+                    millipages: c.evidence[e].millipages,
+                    source: c.evidence[e].digest.chars().take(12).collect(),
                     state: b.states[i][j],
                     verdict: b.rows[i].cells[j],
                     cited: b.coverage[i].cited.contains(&j),
                 })
                 .collect(),
-            excluded: c.excluded[i].iter().map(|&e| c.evidence[e].id.clone()).collect(),
+            excluded: c.excluded[i]
+                .iter()
+                .map(|&e| Excluded {
+                    evidence: c.evidence[e].id.clone(),
+                    title: c.evidence[e].title.clone(),
+                    year: c.evidence[e].year,
+                })
+                .collect(),
             note: ws.notes.get(&r.digest).cloned().unwrap_or_default(),
         })
         .collect();
     let asks = queue(&b.rows, &b.states, ws.goal)
         .into_iter()
-        .map(|a| {
-            let (r, e) = (&c.requirements[a.row], &c.evidence[c.eligible[a.row][a.cell]]);
-            Ask {
-                requirement: r.id.clone(),
-                requirement_text: r.text.clone(),
-                evidence: e.id.clone(),
-                evidence_title: e.title.clone(),
-                evidence_body: e.body.clone(),
-                evidence_year: e.year,
-            }
+        .map(|a| Ask {
+            requirement: c.requirements[a.row].id.clone(),
+            evidence: c.evidence[c.eligible[a.row][a.cell]].id.clone(),
         })
         .collect();
     View {
         title: c.solicitation.title.clone(),
+        can_undo: false,
+        sections: c
+            .solicitation
+            .sections
+            .iter()
+            .filter(|s| c.requirements.iter().any(|r| r.section == s.number))
+            .map(|s| SectionView {
+                number: s.number.clone(),
+                title: s.title.clone(),
+            })
+            .collect(),
         goal: ws.goal,
         citations: ws.citations,
         screen: b.screen,

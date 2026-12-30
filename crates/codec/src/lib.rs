@@ -36,13 +36,17 @@ pub fn decode(bytes: &[u8]) -> Outcome<WorkspaceFile> {
     if bytes.len() > MAX_FILE_BYTES {
         return Err(bad("file is too large"));
     }
-    let rest = bytes.strip_prefix(MAGIC).ok_or_else(|| bad("not a Settlebrief workspace file"))?;
+    let rest = bytes
+        .strip_prefix(MAGIC)
+        .ok_or_else(|| bad("not a Settlebrief workspace file"))?;
     if rest.len() < 64 {
         return Err(bad("file is truncated"));
     }
     let (sum, body) = rest.split_at(64);
     if sum != checksum(body).as_bytes() {
-        return Err(bad("checksum does not match; the file was altered or truncated"));
+        return Err(bad(
+            "checksum does not match; the file was altered or truncated",
+        ));
     }
     let file = WorkspaceFile::decode_from_slice(body).map_err(|e| bad(&e.to_string()))?;
     if file.version != VERSION {
@@ -56,7 +60,11 @@ mod tests {
     use super::*;
     #[test]
     fn round_trips_and_rejects_tampering() {
-        let file = WorkspaceFile { version: VERSION, solicitation: "s".into(), ..Default::default() };
+        let file = WorkspaceFile {
+            version: VERSION,
+            solicitation: "s".into(),
+            ..Default::default()
+        };
         let bytes = encode(&file);
         assert_eq!(decode(&bytes).unwrap().solicitation, "s");
         let mut altered = bytes.clone();
@@ -67,7 +75,10 @@ mod tests {
     }
     #[test]
     fn rejects_future_version() {
-        let file = WorkspaceFile { version: 9, ..Default::default() };
+        let file = WorkspaceFile {
+            version: 9,
+            ..Default::default()
+        };
         assert_eq!(decode(&encode(&file)).unwrap_err().code, "bad_file");
     }
 }

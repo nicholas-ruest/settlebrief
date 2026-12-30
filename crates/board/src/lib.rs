@@ -36,17 +36,42 @@ pub fn corpus(solicitation_text: &str, evidence_text: &str, policy: &str) -> Out
             .filter_map(|c| evidence.iter().position(|e| e.id == c.evidence_id))
             .collect();
         let items: Vec<&Evidence> = found.iter().map(|&i| &evidence[i]).collect();
-        let passes = if items.is_empty() { vec![] } else { sb_eligibility::evaluate(policy, requirement, &items)? };
-        let mut keep: Vec<usize> = found.iter().zip(&passes).filter(|(_, p)| **p).map(|(i, _)| *i).collect();
+        let passes = if items.is_empty() {
+            vec![]
+        } else {
+            sb_eligibility::evaluate(policy, requirement, &items)?
+        };
+        let mut keep: Vec<usize> = found
+            .iter()
+            .zip(&passes)
+            .filter(|(_, p)| **p)
+            .map(|(i, _)| *i)
+            .collect();
         // Firm preference: newest, then shortest, then id.
         keep.sort_by(|&a, &b| {
             let (a, b) = (&evidence[a], &evidence[b]);
-            b.year.cmp(&a.year).then(a.millipages.cmp(&b.millipages)).then_with(|| a.id.cmp(&b.id))
+            b.year
+                .cmp(&a.year)
+                .then(a.millipages.cmp(&b.millipages))
+                .then_with(|| a.id.cmp(&b.id))
         });
-        excluded.push(found.iter().zip(&passes).filter(|(_, p)| !**p).map(|(i, _)| *i).collect());
+        excluded.push(
+            found
+                .iter()
+                .zip(&passes)
+                .filter(|(_, p)| !**p)
+                .map(|(i, _)| *i)
+                .collect(),
+        );
         eligible.push(keep);
     }
-    Ok(Corpus { solicitation, requirements, evidence, eligible, excluded })
+    Ok(Corpus {
+        solicitation,
+        requirements,
+        evidence,
+        eligible,
+        excluded,
+    })
 }
 
 /// Everything derived from a corpus plus the ledger.
@@ -65,14 +90,30 @@ pub fn derive(corpus: &Corpus, ledger: &Ledger, goal: Goal, k: usize) -> Board {
         .zip(&corpus.eligible)
         .map(|(r, items)| Row {
             mandatory: r.obligation == Obligation::Must,
-            cells: items.iter().map(|&i| ledger.get(&r.digest, &corpus.evidence[i].digest).map(|j| j.verdict)).collect(),
+            cells: items
+                .iter()
+                .map(|&i| {
+                    ledger
+                        .get(&r.digest, &corpus.evidence[i].digest)
+                        .map(|j| j.verdict)
+                })
+                .collect(),
         })
         .collect();
     let states = classify(&rows, goal, k);
     let k = if goal == Goal::Screen { 1 } else { k };
-    let coverage = rows.iter().zip(&states).map(|(r, s)| assess(r, s, k)).collect();
+    let coverage = rows
+        .iter()
+        .zip(&states)
+        .map(|(r, s)| assess(r, s, k))
+        .collect();
     let screen = screen(&rows);
-    Board { rows, states, coverage, screen }
+    Board {
+        rows,
+        states,
+        coverage,
+        screen,
+    }
 }
 
 #[cfg(test)]
@@ -87,7 +128,10 @@ mod tests {
             POLICY,
         )
         .unwrap();
-        let ids: Vec<&str> = c.eligible[0].iter().map(|&i| c.evidence[i].id.as_str()).collect();
+        let ids: Vec<&str> = c.eligible[0]
+            .iter()
+            .map(|&i| c.evidence[i].id.as_str())
+            .collect();
         assert_eq!(ids, ["B", "C"]);
         assert_eq!(c.excluded[0].len(), 1);
         let b = derive(&c, &Ledger::default(), Goal::Outline, 1);

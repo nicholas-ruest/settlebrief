@@ -2,9 +2,39 @@
 #![forbid(unsafe_code)]
 
 const STOP: &[&str] = &[
-    "the", "and", "for", "with", "that", "this", "shall", "must", "should", "will", "may", "are",
-    "offeror", "contractor", "vendor", "provide", "describe", "its", "from", "any", "all", "has",
-    "have", "our", "not", "but", "was", "were", "their", "least", "one", "two", "points",
+    "the",
+    "and",
+    "for",
+    "with",
+    "that",
+    "this",
+    "shall",
+    "must",
+    "should",
+    "will",
+    "may",
+    "are",
+    "offeror",
+    "contractor",
+    "vendor",
+    "provide",
+    "describe",
+    "its",
+    "from",
+    "any",
+    "all",
+    "has",
+    "have",
+    "our",
+    "not",
+    "but",
+    "was",
+    "were",
+    "their",
+    "least",
+    "one",
+    "two",
+    "points",
 ];
 
 /// Text with control and zero-width characters removed.
@@ -59,6 +89,9 @@ mod tests {
     }
     #[test]
     fn stopwords_and_plurals_fold() {
-        assert_eq!(tokens("The offeror shall describe migrations"), vec!["migration"]);
+        assert_eq!(
+            tokens("The offeror shall describe migrations"),
+            vec!["migration"]
+        );
     }
 }

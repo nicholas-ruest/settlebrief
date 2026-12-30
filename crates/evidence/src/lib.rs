@@ -23,13 +23,24 @@ fn bad(message: impl Into<String>) -> DomainError {
 
 fn header(line: &str) -> Outcome<Evidence> {
     let mut parts = line.split('|').map(str::trim);
-    let title = parts.next().filter(|t| !t.is_empty()).ok_or_else(|| bad("evidence title missing"))?;
+    let title = parts
+        .next()
+        .filter(|t| !t.is_empty())
+        .ok_or_else(|| bad("evidence title missing"))?;
     let mut e = Evidence {
-        id: String::new(), title: title.into(), kind: "note".into(), year: 0,
-        sector: "unspecified".into(), millipages: 500, body: String::new(), digest: String::new(),
+        id: String::new(),
+        title: title.into(),
+        kind: "note".into(),
+        year: 0,
+        sector: "unspecified".into(),
+        millipages: 500,
+        body: String::new(),
+        digest: String::new(),
     };
     for field in parts {
-        let (key, value) = field.split_once(':').ok_or_else(|| bad(format!("field '{field}' needs 'key: value'")))?;
+        let (key, value) = field
+            .split_once(':')
+            .ok_or_else(|| bad(format!("field '{field}' needs 'key: value'")))?;
         let value = value.trim();
         match key.trim() {
             "id" => e.id = value.into(),
@@ -46,9 +57,13 @@ fn header(line: &str) -> Outcome<Evidence> {
             other => return Err(bad(format!("unknown field '{other}'"))),
         }
     }
-    let valid_id = !e.id.is_empty() && e.id.len() <= 32 && e.id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+    let valid_id = !e.id.is_empty()
+        && e.id.len() <= 32
+        && e.id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
     if !valid_id {
-        return Err(bad(format!("'{title}' needs an id of letters, digits or '-'")));
+        return Err(bad(format!(
+            "'{title}' needs an id of letters, digits or '-'"
+        )));
     }
     Ok(e)
 }
@@ -57,7 +72,12 @@ fn header(line: &str) -> Outcome<Evidence> {
 pub fn parse(source: &str) -> Outcome<Vec<Evidence>> {
     bounded_document("evidence library", source)?;
     let mut items: Vec<Evidence> = vec![];
-    for line in sb_text::clean(source).text.lines().map(str::trim).filter(|l| !l.is_empty()) {
+    for line in sb_text::clean(source)
+        .text
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+    {
         if let Some(rest) = line.strip_prefix("## ") {
             let item = header(rest)?;
             if items.iter().any(|x| x.id == item.id) {
@@ -81,7 +101,14 @@ pub fn parse(source: &str) -> Outcome<Vec<Evidence>> {
         if e.body.is_empty() {
             return Err(bad(format!("{} has no body text", e.id)));
         }
-        e.digest = digest(&[&e.title, &e.kind, &e.year.to_string(), &e.sector, &e.millipages.to_string(), &e.body]);
+        e.digest = digest(&[
+            &e.title,
+            &e.kind,
+            &e.year.to_string(),
+            &e.sector,
+            &e.millipages.to_string(),
+            &e.body,
+        ]);
     }
     Ok(items)
 }
@@ -91,7 +118,10 @@ mod tests {
     use super::*;
     #[test]
     fn parses_provenance_fields() {
-        let e = parse("## Portal | id: E1 | kind: case-study | year: 2025 | pages: 0.4\nMigrated records.").unwrap();
+        let e = parse(
+            "## Portal | id: E1 | kind: case-study | year: 2025 | pages: 0.4\nMigrated records.",
+        )
+        .unwrap();
         assert_eq!((e[0].millipages, e[0].year), (400, 2025));
     }
     #[test]
@@ -102,7 +132,13 @@ mod tests {
     }
     #[test]
     fn rejects_malformed_items() {
-        for bad in ["## P\nx", "## P | id: E1", "## P | id: E1 | pages: 99\nx", "## P | id: E1 | colour: red\nx", "## P | id: E1\nx\n## Q | id: E1\ny"] {
+        for bad in [
+            "## P\nx",
+            "## P | id: E1",
+            "## P | id: E1 | pages: 99\nx",
+            "## P | id: E1 | colour: red\nx",
+            "## P | id: E1\nx\n## Q | id: E1\ny",
+        ] {
             assert_eq!(parse(bad).unwrap_err().code, "bad_evidence", "{bad}");
         }
     }

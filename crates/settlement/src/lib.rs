@@ -86,7 +86,11 @@ pub fn classify(rows: &[Row], goal: Goal, k: usize) -> Vec<Vec<CellState>> {
                     }
                     None if irrelevant => CellState::Irrelevant,
                     // For Screen a later Supports anywhere in the row already settles it.
-                    None if goal == Goal::Screen && row.cells.contains(&Some(Verdict::Supports)) => CellState::Settled,
+                    None if goal == Goal::Screen
+                        && row.cells.contains(&Some(Verdict::Supports)) =>
+                    {
+                        CellState::Settled
+                    }
                     None if preferred_support >= k => CellState::Settled,
                     None => CellState::Needed,
                 })
@@ -100,12 +104,22 @@ mod tests {
     use super::*;
     use Verdict::{No, Partial, Supports};
     fn row(mandatory: bool, cells: &[Option<Verdict>]) -> Row {
-        Row { mandatory, cells: cells.to_vec() }
+        Row {
+            mandatory,
+            cells: cells.to_vec(),
+        }
     }
     #[test]
     fn later_support_does_not_settle_earlier_preferred_cells() {
-        let s = classify(&[row(true, &[None, Some(Supports), None])], Goal::Outline, 1);
-        assert_eq!(s[0], vec![CellState::Needed, CellState::Read, CellState::Settled]);
+        let s = classify(
+            &[row(true, &[None, Some(Supports), None])],
+            Goal::Outline,
+            1,
+        );
+        assert_eq!(
+            s[0],
+            vec![CellState::Needed, CellState::Read, CellState::Settled]
+        );
     }
     #[test]
     fn partial_never_settles() {
@@ -114,10 +128,17 @@ mod tests {
     }
     #[test]
     fn failed_mandatory_row_settles_the_screen() {
-        let rows = [row(true, &[Some(No)]), row(true, &[None, None]), row(false, &[None])];
+        let rows = [
+            row(true, &[Some(No)]),
+            row(true, &[None, None]),
+            row(false, &[None]),
+        ];
         assert_eq!(screen(&rows), Some(false));
         let s = classify(&rows, Goal::Screen, 1);
-        assert!(s[1].iter().chain(&s[2]).all(|c| *c == CellState::Irrelevant));
+        assert!(s[1]
+            .iter()
+            .chain(&s[2])
+            .all(|c| *c == CellState::Irrelevant));
     }
     /// Exhaustive check of the losslessness invariant on every partial row of width 4.
     #[test]

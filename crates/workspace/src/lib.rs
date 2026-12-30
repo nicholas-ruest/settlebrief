@@ -57,15 +57,34 @@ impl Workspace {
             .iter()
             .map(|&i| &self.corpus.evidence[i])
             .find(|e| e.id == evidence_id)
-            .ok_or_else(|| DomainError::new("ineligible_pair", format!("{evidence_id} is not an eligible candidate")))?;
-        Ok((self.corpus.requirements[row].digest.clone(), item.digest.clone()))
+            .ok_or_else(|| {
+                DomainError::new(
+                    "ineligible_pair",
+                    format!("{evidence_id} is not an eligible candidate"),
+                )
+            })?;
+        Ok((
+            self.corpus.requirements[row].digest.clone(),
+            item.digest.clone(),
+        ))
     }
 
     /// Record a verdict, or retract it with `None`.
-    pub fn judge(&mut self, requirement_id: &str, evidence_id: &str, verdict: Option<Verdict>, note: &str) -> Outcome<()> {
+    pub fn judge(
+        &mut self,
+        requirement_id: &str,
+        evidence_id: &str,
+        verdict: Option<Verdict>,
+        note: &str,
+    ) -> Outcome<()> {
         let (requirement_digest, evidence_digest) = self.pair(requirement_id, evidence_id)?;
         match verdict {
-            Some(verdict) => self.ledger.record(Judgment { requirement_digest, evidence_digest, verdict, note: note.into() }),
+            Some(verdict) => self.ledger.record(Judgment {
+                requirement_digest,
+                evidence_digest,
+                verdict,
+                note: note.into(),
+            }),
             None => {
                 self.ledger.retract(&requirement_digest, &evidence_digest);
                 Ok(())
@@ -75,7 +94,10 @@ impl Workspace {
 
     pub fn annotate(&mut self, requirement_id: &str, note: &str) -> Outcome<()> {
         if note.len() > MAX_NOTE_BYTES {
-            return Err(DomainError::new("note_too_long", format!("note exceeds {MAX_NOTE_BYTES} bytes")));
+            return Err(DomainError::new(
+                "note_too_long",
+                format!("note exceeds {MAX_NOTE_BYTES} bytes"),
+            ));
         }
         let digest = self
             .corpus
@@ -124,7 +146,11 @@ impl Workspace {
             notes: self
                 .notes
                 .iter()
-                .map(|(d, n)| NoteRecord { requirement_digest: d.clone(), note: n.clone(), ..Default::default() })
+                .map(|(d, n)| NoteRecord {
+                    requirement_digest: d.clone(),
+                    note: n.clone(),
+                    ..Default::default()
+                })
                 .collect(),
             ..Default::default()
         })
@@ -172,7 +198,8 @@ mod tests {
     #[test]
     fn save_load_preserves_judgments() {
         let mut ws = Workspace::open(S, E, P).unwrap();
-        ws.judge("R1-1", "A", Some(Verdict::Supports), "seen").unwrap();
+        ws.judge("R1-1", "A", Some(Verdict::Supports), "seen")
+            .unwrap();
         ws.annotate("R1-1", "lead with this").unwrap();
         let back = Workspace::load(&ws.save()).unwrap();
         assert_eq!(back.ledger, ws.ledger);
@@ -184,15 +211,29 @@ mod tests {
         ws.judge("R1-1", "A", Some(Verdict::Supports), "").unwrap();
         assert!(ws.revise(S, E, "def broken(").is_err());
         assert_eq!(ws.policy, P);
-        ws.revise(S, "## Migration | id: A | year: 2025\nrecords, rewritten", P).unwrap();
+        ws.revise(
+            S,
+            "## Migration | id: A | year: 2025\nrecords, rewritten",
+            P,
+        )
+        .unwrap();
         let board = sb_board::derive(&ws.corpus, &ws.ledger, ws.goal, 1);
         assert_eq!(board.rows[0].cells, vec![None]);
     }
     #[test]
     fn rejects_unknown_pairs_and_settings() {
         let mut ws = Workspace::open(S, E, P).unwrap();
-        assert_eq!(ws.judge("R9", "A", None, "").unwrap_err().code, "unknown_requirement");
-        assert_eq!(ws.judge("R1-1", "Z", None, "").unwrap_err().code, "ineligible_pair");
-        assert_eq!(ws.configure(Goal::Outline, 0).unwrap_err().code, "bad_setting");
+        assert_eq!(
+            ws.judge("R9", "A", None, "").unwrap_err().code,
+            "unknown_requirement"
+        );
+        assert_eq!(
+            ws.judge("R1-1", "Z", None, "").unwrap_err().code,
+            "ineligible_pair"
+        );
+        assert_eq!(
+            ws.configure(Goal::Outline, 0).unwrap_err().code,
+            "bad_setting"
+        );
     }
 }

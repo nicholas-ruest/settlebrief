@@ -24,10 +24,23 @@ pub fn queue(rows: &[Row], states: &[Vec<CellState>], goal: Goal) -> Vec<Ask> {
     let mut asks: Vec<Ask> = states
         .iter()
         .enumerate()
-        .filter_map(|(row, s)| s.iter().position(|c| *c == CellState::Needed).map(|cell| Ask { row, cell }))
+        .filter_map(|(row, s)| {
+            s.iter()
+                .position(|c| *c == CellState::Needed)
+                .map(|cell| Ask { row, cell })
+        })
         .collect();
     if goal == Goal::Screen {
-        asks.sort_by_key(|a| (states[a.row].iter().filter(|c| **c == CellState::Needed).count(), rows[a.row].cells.len(), a.row));
+        asks.sort_by_key(|a| {
+            (
+                states[a.row]
+                    .iter()
+                    .filter(|c| **c == CellState::Needed)
+                    .count(),
+                rows[a.row].cells.len(),
+                a.row,
+            )
+        });
     }
     asks
 }
@@ -50,12 +63,24 @@ mod tests {
     #[test]
     fn screen_reads_the_thinnest_row_first() {
         let rows = vec![
-            Row { mandatory: true, cells: vec![None, None] },
-            Row { mandatory: true, cells: vec![None] },
+            Row {
+                mandatory: true,
+                cells: vec![None, None],
+            },
+            Row {
+                mandatory: true,
+                cells: vec![None],
+            },
         ];
         let states = classify(&rows, Goal::Screen, 1);
-        assert_eq!(queue(&rows, &states, Goal::Screen)[0], Ask { row: 1, cell: 0 });
-        assert_eq!(queue(&rows, &states, Goal::Outline)[0], Ask { row: 0, cell: 0 });
+        assert_eq!(
+            queue(&rows, &states, Goal::Screen)[0],
+            Ask { row: 1, cell: 0 }
+        );
+        assert_eq!(
+            queue(&rows, &states, Goal::Outline)[0],
+            Ask { row: 0, cell: 0 }
+        );
         assert_eq!(effort(&states).needed, 3);
     }
 }

@@ -1,0 +1,19 @@
+{
+  "name": "settlebrief-web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "wasm": "wasm-pack build ../crates/wasm --release --target web --out-dir ../../web/src/pkg",
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests *.ts",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vite build",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "monaco-editor": "^0.58.0"
+  }
+}

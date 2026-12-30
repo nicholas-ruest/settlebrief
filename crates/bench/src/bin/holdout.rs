@@ -2,7 +2,11 @@ use sb_bench::suite;
 use sb_settlement::Goal;
 
 fn main() {
-    let gates = [("outline_k1", Goal::Outline, 1, 25.0), ("screen", Goal::Screen, 1, 40.0), ("outline_k2_report_only", Goal::Outline, 2, 0.0)];
+    let gates = [
+        ("outline_k1", Goal::Outline, 1, 25.0),
+        ("screen", Goal::Screen, 1, 40.0),
+        ("outline_k2_report_only", Goal::Outline, 2, 0.0),
+    ];
     let mut failed = false;
     for (name, goal, k, threshold) in gates {
         let t = suite(90_000..90_500, goal, k);

@@ -30,20 +30,32 @@ pub struct Ledger {
 impl Ledger {
     pub fn record(&mut self, judgment: Judgment) -> Outcome<()> {
         if judgment.note.len() > MAX_NOTE_BYTES {
-            return Err(DomainError::new("note_too_long", format!("note exceeds {MAX_NOTE_BYTES} bytes")));
+            return Err(DomainError::new(
+                "note_too_long",
+                format!("note exceeds {MAX_NOTE_BYTES} bytes"),
+            ));
         }
         if judgment.requirement_digest.len() != 64 || judgment.evidence_digest.len() != 64 {
-            return Err(DomainError::new("bad_judgment", "judgment digests must be SHA-256"));
+            return Err(DomainError::new(
+                "bad_judgment",
+                "judgment digests must be SHA-256",
+            ));
         }
-        let key = (judgment.requirement_digest.clone(), judgment.evidence_digest.clone());
+        let key = (
+            judgment.requirement_digest.clone(),
+            judgment.evidence_digest.clone(),
+        );
         self.entries.insert(key, judgment);
         Ok(())
     }
     pub fn retract(&mut self, requirement_digest: &str, evidence_digest: &str) -> bool {
-        self.entries.remove(&(requirement_digest.into(), evidence_digest.into())).is_some()
+        self.entries
+            .remove(&(requirement_digest.into(), evidence_digest.into()))
+            .is_some()
     }
     pub fn get(&self, requirement_digest: &str, evidence_digest: &str) -> Option<&Judgment> {
-        self.entries.get(&(requirement_digest.into(), evidence_digest.into()))
+        self.entries
+            .get(&(requirement_digest.into(), evidence_digest.into()))
     }
     pub fn iter(&self) -> impl Iterator<Item = &Judgment> {
         self.entries.values()
@@ -54,7 +66,12 @@ impl Ledger {
 mod tests {
     use super::*;
     fn j(v: Verdict) -> Judgment {
-        Judgment { requirement_digest: "a".repeat(64), evidence_digest: "b".repeat(64), verdict: v, note: String::new() }
+        Judgment {
+            requirement_digest: "a".repeat(64),
+            evidence_digest: "b".repeat(64),
+            verdict: v,
+            note: String::new(),
+        }
     }
     #[test]
     fn record_replaces_and_retracts() {

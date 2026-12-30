@@ -51,29 +51,54 @@ pub struct Tally {
 
 /// Read necessary cells from the truth until none remain.
 pub fn run(truth: &[(bool, Vec<Verdict>)], goal: Goal, k: usize) -> Tally {
-    let mut rows: Vec<Row> = truth.iter().map(|(m, c)| Row { mandatory: *m, cells: vec![None; c.len()] }).collect();
-    let full: Vec<Row> = truth.iter().map(|(m, c)| Row { mandatory: *m, cells: c.iter().map(|v| Some(*v)).collect() }).collect();
-    let mut tally = Tally { baseline: truth.iter().map(|r| r.1.len() as u64).sum(), ..Tally::default() };
+    let mut rows: Vec<Row> = truth
+        .iter()
+        .map(|(m, c)| Row {
+            mandatory: *m,
+            cells: vec![None; c.len()],
+        })
+        .collect();
+    let full: Vec<Row> = truth
+        .iter()
+        .map(|(m, c)| Row {
+            mandatory: *m,
+            cells: c.iter().map(|v| Some(*v)).collect(),
+        })
+        .collect();
+    let mut tally = Tally {
+        baseline: truth.iter().map(|r| r.1.len() as u64).sum(),
+        ..Tally::default()
+    };
     loop {
         let states = classify(&rows, goal, k);
-        let next = states.iter().enumerate().find_map(|(i, s)| s.iter().position(|c| *c == CellState::Needed).map(|j| (i, j)));
+        let next = states.iter().enumerate().find_map(|(i, s)| {
+            s.iter()
+                .position(|c| *c == CellState::Needed)
+                .map(|j| (i, j))
+        });
         let Some((i, j)) = next else { break };
         rows[i].cells[j] = Some(truth[i].1[j]);
         tally.candidate += 1;
     }
     tally.mismatches = match goal {
         Goal::Screen => u64::from(screen(&rows) != screen(&full)),
-        Goal::Outline => rows.iter().zip(&full).filter(|(a, b)| answer(&a.cells, k) != answer(&b.cells, k)).count() as u64,
+        Goal::Outline => rows
+            .iter()
+            .zip(&full)
+            .filter(|(a, b)| answer(&a.cells, k) != answer(&b.cells, k))
+            .count() as u64,
     };
     tally
 }
 
 pub fn suite(seeds: std::ops::Range<u64>, goal: Goal, k: usize) -> Tally {
-    seeds.map(|s| run(&scenario(s), goal, k)).fold(Tally::default(), |a, b| Tally {
-        baseline: a.baseline + b.baseline,
-        candidate: a.candidate + b.candidate,
-        mismatches: a.mismatches + b.mismatches,
-    })
+    seeds
+        .map(|s| run(&scenario(s), goal, k))
+        .fold(Tally::default(), |a, b| Tally {
+            baseline: a.baseline + b.baseline,
+            candidate: a.candidate + b.candidate,
+            mismatches: a.mismatches + b.mismatches,
+        })
 }
 
 #[cfg(test)]

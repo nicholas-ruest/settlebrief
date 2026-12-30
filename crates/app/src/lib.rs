@@ -17,15 +17,36 @@ pub const SAMPLE_POLICY: &str = include_str!("../sample/policy.star");
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Command {
     Sample {},
-    Sources { solicitation: String, evidence: String, policy: String },
-    Judge { requirement: String, evidence: String, verdict: Option<Verdict>, #[serde(default)] note: String },
-    Note { requirement: String, note: String },
-    Settings { goal: Goal, citations: usize },
+    Sources {
+        solicitation: String,
+        evidence: String,
+        policy: String,
+    },
+    Judge {
+        requirement: String,
+        evidence: String,
+        verdict: Option<Verdict>,
+        #[serde(default)]
+        note: String,
+    },
+    Note {
+        requirement: String,
+        note: String,
+    },
+    Settings {
+        goal: Goal,
+        citations: usize,
+    },
+    Undo {},
 }
+
+/// Accepted states kept for undo.
+pub const HISTORY_LIMIT: usize = 50;
 
 #[derive(Debug, Default)]
 pub struct Session {
     workspace: Option<Workspace>,
+    history: Vec<Workspace>,
 }
 
 fn none() -> DomainError {
@@ -38,10 +59,26 @@ impl Session {
         if json.len() > 3 * sb_kernel::MAX_DOC_BYTES {
             return Err(DomainError::new("too_large", "command is too large"));
         }
-        let command: Command = serde_json::from_str(json).map_err(|e| DomainError::new("bad_command", e.to_string()))?;
+        let command: Command = serde_json::from_str(json)
+            .map_err(|e| DomainError::new("bad_command", e.to_string()))?;
+        if matches!(command, Command::Undo {}) {
+            let previous = self
+                .history
+                .pop()
+                .ok_or_else(|| DomainError::new("nothing_to_undo", "there is no earlier step"))?;
+            let rendered = self.render(&previous);
+            self.workspace = Some(previous);
+            return Ok(rendered);
+        }
         let next = match command {
-            Command::Sample {} => Workspace::open(SAMPLE_SOLICITATION, SAMPLE_EVIDENCE, SAMPLE_POLICY)?,
-            Command::Sources { solicitation, evidence, policy } => match &self.workspace {
+            Command::Sample {} => {
+                Workspace::open(SAMPLE_SOLICITATION, SAMPLE_EVIDENCE, SAMPLE_POLICY)?
+            }
+            Command::Sources {
+                solicitation,
+                evidence,
+                policy,
+            } => match &self.workspace {
                 Some(current) => {
                     let mut next = current.clone();
                     next.revise(&solicitation, &evidence, &policy)?;
@@ -52,17 +89,44 @@ impl Session {
             other => {
                 let mut next = self.workspace.clone().ok_or_else(none)?;
                 match other {
-                    Command::Judge { requirement, evidence, verdict, note } => next.judge(&requirement, &evidence, verdict, &note)?,
+                    Command::Judge {
+                        requirement,
+                        evidence,
+                        verdict,
+                        note,
+                    } => next.judge(&requirement, &evidence, verdict, &note)?,
                     Command::Note { requirement, note } => next.annotate(&requirement, &note)?,
                     Command::Settings { goal, citations } => next.configure(goal, citations)?,
-                    Command::Sample {} | Command::Sources { .. } => return Err(none()),
+                    Command::Sample {} | Command::Sources { .. } | Command::Undo {} => {
+                        return Err(none())
+                    }
                 }
                 next
             }
         };
-        let rendered = view(&next);
-        self.workspace = Some(next);
-        Ok(rendered)
+        Ok(self.accept(next))
+    }
+
+    fn render(&self, workspace: &Workspace) -> View {
+        let mut rendered = view(workspace);
+        rendered.can_undo = !self.history.is_empty();
+        rendered
+    }
+
+    fn accept(&mut self, next: Workspace) -> View {
+        if let Some(previous) = self.workspace.replace(next) {
+            self.history.push(previous);
+            if self.history.len() > HISTORY_LIMIT {
+                self.history.remove(0);
+            }
+        }
+        let mut rendered = self
+            .workspace
+            .as_ref()
+            .map(view)
+            .expect("workspace was just set");
+        rendered.can_undo = !self.history.is_empty();
+        rendered
     }
 
     pub fn save(&self) -> Outcome<Vec<u8>> {
@@ -71,10 +135,7 @@ impl Session {
 
     /// Restore a saved file. A rejected file leaves the current workspace alone.
     pub fn load(&mut self, bytes: &[u8]) -> Outcome<View> {
-        let next = Workspace::load(bytes)?;
-        let rendered = view(&next);
-        self.workspace = Some(next);
-        Ok(rendered)
+        Ok(self.accept(Workspace::load(bytes)?))
     }
 
     pub fn docx(&self) -> Outcome<Vec<u8>> {
@@ -86,6 +147,11 @@ impl Session {
         let outline = view::outline(self.workspace.as_ref().ok_or_else(none)?);
         Ok(sb_markdown::export(&outline, &sb_budget::plan(&outline)))
     }
+}
+
+/// Serialize a view. The contract holds only strings, integers and enums.
+pub fn encode(view: &View) -> String {
+    serde_json::to_string(view).unwrap_or_else(|_| "null".into())
 }
 
 #[cfg(test)]
@@ -101,7 +167,11 @@ mod tests {
             v = s.apply(&cmd.to_string()).unwrap();
             steps += 1;
         }
-        assert!(steps > 0 && steps < v.effort.eligible, "{steps} of {}", v.effort.eligible);
+        assert!(
+            steps > 0 && steps < v.effort.eligible,
+            "{steps} of {}",
+            v.effort.eligible
+        );
         assert_eq!(v.effort.needed, 0);
         assert!(s.markdown().unwrap().contains("Supported"));
         assert_eq!(&s.docx().unwrap()[..2], b"PK");
@@ -123,17 +193,34 @@ mod tests {
         assert_eq!(s.save().unwrap(), before);
     }
     #[test]
+    fn undo_returns_to_the_previous_accepted_state() {
+        let mut s = Session::default();
+        let first = s.apply(r#"{"type":"sample"}"#).unwrap();
+        assert!(!first.can_undo);
+        assert_eq!(
+            s.apply(r#"{"type":"undo"}"#).unwrap_err().code,
+            "nothing_to_undo"
+        );
+        let before = s.save().unwrap();
+        let ask = first.queue[0].clone();
+        let cmd = serde_json::json!({"type":"judge","requirement":ask.requirement,"evidence":ask.evidence,"verdict":"no"});
+        assert!(s.apply(&cmd.to_string()).unwrap().can_undo);
+        s.apply(r#"{"type":"undo"}"#).unwrap();
+        assert_eq!(s.save().unwrap(), before);
+    }
+    #[test]
     fn restart_restores_view() {
         let mut a = Session::default();
         a.apply(r#"{"type":"sample"}"#).unwrap();
-        let v = a.apply(r#"{"type":"settings","goal":"screen","citations":1}"#).unwrap();
+        let v = a
+            .apply(r#"{"type":"settings","goal":"screen","citations":1}"#)
+            .unwrap();
         let mut b = Session::default();
         let w = b.load(&a.save().unwrap()).unwrap();
-        assert_eq!(serde_json::to_string(&v).unwrap(), serde_json::to_string(&w).unwrap());
+        v.can_undo = false;
+        assert_eq!(
+            serde_json::to_string(&v).unwrap(),
+            serde_json::to_string(&w).unwrap()
+        );
     }
-}
-
-/// Serialize a view. The contract holds only strings, integers and enums.
-pub fn encode(view: &View) -> String {
-    serde_json::to_string(view).unwrap_or_else(|_| "null".into())
 }

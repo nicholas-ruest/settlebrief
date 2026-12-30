@@ -21,7 +21,10 @@ pub struct DomainError {
 
 impl DomainError {
     pub fn new(code: &'static str, message: impl Into<String>) -> Self {
-        Self { code, message: message.into() }
+        Self {
+            code,
+            message: message.into(),
+        }
     }
 }
 
@@ -52,7 +55,10 @@ pub fn bounded_document(label: &str, text: &str) -> Outcome<()> {
         return Err(DomainError::new("empty", format!("{label} is empty")));
     }
     if text.len() > MAX_DOC_BYTES {
-        return Err(DomainError::new("too_large", format!("{label} exceeds {MAX_DOC_BYTES} bytes")));
+        return Err(DomainError::new(
+            "too_large",
+            format!("{label} exceeds {MAX_DOC_BYTES} bytes"),
+        ));
     }
     Ok(())
 }

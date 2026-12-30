@@ -91,6 +91,23 @@ fn short_label(text: &str) -> String {
     {
         rest = &rest[..at];
     }
+    for opening in [
+        "describe its approach to ",
+        "describe its ",
+        "document its ",
+        "provide a ",
+        "provide an ",
+        "explain how ",
+        "describe ",
+    ] {
+        let found = rest
+            .get(..opening.len())
+            .is_some_and(|start| start.eq_ignore_ascii_case(opening));
+        if found {
+            rest = &rest[opening.len()..];
+            break;
+        }
+    }
     let mut chars = rest.chars();
     chars
         .next()

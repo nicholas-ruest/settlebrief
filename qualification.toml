@@ -12,7 +12,7 @@ note = "0 of 3 integrated."
 [gates.fresh_frontier_mechanism_on_disjoint_holdout]
 met = false
 evidence = ""
-note = "Current mechanism adapts a classical certain-answer idea; baseline is too weak and data is synthetic."
+note = "Against lazy stopping, settlement saves 0% of reads in outline mode. The screening order helps (71%) but is a simple heuristic, not a same-week method. Data is synthetic."
 
 [gates.domain_contexts_with_events_and_ports]
 met = false
@@ -25,5 +25,5 @@ evidence = ""
 note = "Reviewer did not finish."
 
 [gates.cooldown_and_peer_comparison]
-met = false
-evidence = ""
+met = true
+evidence = "docs/selections.md"

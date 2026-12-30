@@ -48,19 +48,21 @@ On a phone the same work is split into Contents, Outline and Evidence.
 
 ## Settlement: what was measured
 
-The mechanism adapts one idea from [Farsight](https://arxiv.org/abs/2612.38503) (Colaco, Pandey, Chakraborty and Mehrotra, 23 December 2026): compute an expensive value only if it can still change the query result. Here the expensive value is a person's verdict. No Farsight code is used.
+The idea comes from [Farsight](https://arxiv.org/abs/2612.38503) (Colaco, Pandey, Chakraborty and Mehrotra, 23 December 2026): compute an expensive value only if it can still change the query result. Here the expensive value is a person's verdict. No Farsight code is used.
 
-- **Invariant:** for any values of the pairs it skips, the cited set (outline) or yes/no answer (screen) is the same as if every eligible pair had been read. Checked exhaustively for rows of width 4 in `crates/settlement`.
-- **Cost:** linear in the number of candidate pairs.
-- **Held-out run** (500 synthetic scenarios, seeds 90000–90499; thresholds written in `bench.toml` before the first run; development used seeds 1–50):
+**The honest result: in outline mode this adds nothing over common sense.** Reading in preference order and stopping at the first support needs exactly as many reads. What does help is the order the bid screen asks in.
 
-| Goal | Read all eligible pairs | With settlement | Fewer reads | Answer mismatches | Threshold |
-|---|---|---|---|---|---|
-| Outline, 1 citation | 60,864 | 35,991 | 40.9% | 0 | ≥ 25% |
-| Bid screen | 60,864 | 494 | 99.2% | 0 | ≥ 40% |
-| Outline, 2 citations | 60,864 | 51,167 | 15.9% | 0 | report only |
+| Held-out comparison (synthetic, 500 scenarios each) | Baseline reads | App reads | Fewer |
+|---|---|---|---|
+| Outline vs **stop at first support** (seeds 200000–200499) | 35,985 | 35,985 | **0%** |
+| Bid screen, thinnest row first vs document order (same seeds) | 478 | 138 | 71.1% |
+| Outline vs reading everything (seeds 90000–90499) | 60,864 | 35,991 | 40.9% |
+| Bid screen vs reading everything (same seeds) | 60,864 | 494 | 99.2% |
 
-Read these narrowly. The data is synthetic, the baseline is the weakest reasonable one (read everything), and the screen figure is high mostly because a mandatory requirement with no candidates settles the answer at once, which that generator produces often. None of this measures time saved by a real consultant.
+There were 0 answer mismatches. Both sets of thresholds were written in `bench.toml` before their seeds were run; the second was added because the first baseline was too weak. The generator often produces mandatory requirements with no candidates, which flatters the screen. The benchmark does not exercise retrieval or the rule, and measures no real consultant.
+
+- **Invariant:** for any values of skipped pairs, the cited set (outline) or yes/no answer (screen) matches reading every eligible pair. Checked exhaustively for rows of width 4.
+- **Cost:** linear in candidate pairs.
 
 ## Set up and verify
 
@@ -80,11 +82,13 @@ cd web && npx playwright install chromium           # once, for browser tests
 
 ## Privacy and security
 
-Documents never leave the browser; the content security policy limits connections to the site's own origin. The outline autosaves to `localStorage` on this device, so clear site data on a shared computer. Pasted text, rules and saved files are size-bounded; the rule runs without `load` under tick, heap and depth limits; a rejected input leaves the accepted outline as it was. Saved files carry a checksum that detects damage, not forgery. All sample data is invented.
+Documents never leave the browser; the content security policy limits connections to the site's own origin. The outline autosaves to `localStorage` on this device, so clear site data on a shared computer. Pasted text, rules and saved files are size-bounded; rules are restricted to conditions and also run under tick, heap and depth limits; a rejected input leaves the accepted outline as it was. Saved files carry a checksum that detects damage, not forgery. All sample data is invented.
 
 ## Limits and non-claims
 
-- Candidates are lexical. A synonym can be missed, so a gap means "no eligible match found", not "no proof exists".
+- Candidates are lexical and capped at the 8 most relevant eligible items per requirement. A synonym can be missed, so a gap means "no eligible match found", not "no proof exists".
+- An eligibility rule is one function of conditions and returns: no loops, assignment or repetition, so that a pasted rule cannot freeze or crash the page.
+- A bid screen needs at least one mandatory requirement, and it is advice, not a decision.
 - Requirements come from modal verbs in pasted text. PDF and Word import are not supported.
 - Page estimates are planning hints, not layout.
 - The contexts do not publish explicit domain event types or repository traits, so the domain-depth target is only partly met.

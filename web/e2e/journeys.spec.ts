@@ -83,7 +83,9 @@ test('rule editor rejects a broken rule and applies a stricter one', async ({ pa
   await expect(editor).toBeVisible();
   const replace = async (text: string) => {
     await editor.locator('.view-lines').click();
-    await page.keyboard.press('ControlOrMeta+a');
+    // Monaco binds select-all by user agent, which may differ from the host OS.
+    await page.keyboard.press('Control+a');
+    await page.keyboard.press('Meta+a');
     await page.keyboard.press('Delete');
     await page.keyboard.insertText(text);
   };
@@ -109,7 +111,8 @@ test('reload restores, undo reverts, a saved file reopens', async ({ page }) => 
   await expect(progress(page)).toHaveText('0 read, up to 13 still in play');
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(progress(page)).toHaveText(judged!);
-  await page.getByRole('button', { name: 'Undo' }).click();
+  await page.locator('summary', { hasText: 'Export' }).click();
+  await page.getByRole('button', { name: 'Start over with the sample' }).click();
   await page.locator('input[type=file]').setInputFiles({ name: 'mine.settlebrief', mimeType: 'application/octet-stream', buffer: saved });
   await expect(progress(page)).toHaveText(judged!);
 });

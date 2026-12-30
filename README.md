@@ -46,6 +46,8 @@ On a phone the same work is split into Contents, Outline and Evidence.
 
 <img src="docs/screenshots/mobile-outline.png" alt="Mobile outline view" width="270"> <img src="docs/screenshots/mobile-evidence.png" alt="Mobile evidence view after binding" width="270">
 
+A [Playwright trace](docs/evidence/desktop-bind-trace.zip) of binding a citation on desktop opens with `npx playwright show-trace`. Its stack file and WebAssembly body were removed because they held build-machine paths.
+
 ## Settlement: what was measured
 
 The idea comes from [Farsight](https://arxiv.org/abs/2612.38503) (Colaco, Pandey, Chakraborty and Mehrotra, 23 December 2026): compute an expensive value only if it can still change the query result. Here the expensive value is a person's verdict. No Farsight code is used.

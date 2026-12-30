@@ -4,6 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 step() { printf '\n== %s\n' "$*"; }
 
+step "inventory";   python3 -I scripts/inventory.py
+step "svg";         for f in docs/explainers/*.svg; do python3 -I -c "import sys,xml.dom.minidom as m; m.parse(sys.argv[1])" "$f"; grep -q "<animate" "$f"; done
 step "format";      cargo fmt --all -- --check
 step "clippy";      cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 step "rust tests";  cargo test --workspace --all-features --locked

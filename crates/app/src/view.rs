@@ -34,6 +34,7 @@ pub struct RowView {
     pub status: sb_coverage::Status,
     pub cells: Vec<Cell>,
     pub excluded: Vec<Excluded>,
+    pub truncated: usize,
     pub note: String,
 }
 
@@ -65,6 +66,8 @@ pub struct View {
     pub citations: usize,
     pub screen: Option<bool>,
     pub hidden_removed: usize,
+    /// Saved verdicts that no longer match any eligible pair.
+    pub detached: usize,
     pub effort: Effort,
     pub rows: Vec<RowView>,
     pub queue: Vec<Ask>,
@@ -115,7 +118,11 @@ fn outline_of(ws: &Workspace, board: &Board) -> Outline {
 }
 
 pub(crate) fn outline(ws: &Workspace) -> Outline {
-    outline_of(ws, &board(ws))
+    // A bid screen must never be exported as if it were the cited outline.
+    outline_of(
+        ws,
+        &derive(&ws.corpus, &ws.ledger, Goal::Outline, ws.citations),
+    )
 }
 
 pub fn view(ws: &Workspace) -> View {
@@ -158,6 +165,7 @@ pub fn view(ws: &Workspace) -> View {
                     year: c.evidence[e].year,
                 })
                 .collect(),
+            truncated: c.truncated[i],
             note: ws.notes.get(&r.digest).cloned().unwrap_or_default(),
         })
         .collect();
@@ -185,6 +193,7 @@ pub fn view(ws: &Workspace) -> View {
         citations: ws.citations,
         screen: b.screen,
         hidden_removed: c.solicitation.hidden_removed,
+        detached: ws.detached(),
         effort: effort(&b.states),
         rows,
         queue: asks,

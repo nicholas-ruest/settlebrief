@@ -51,6 +51,82 @@ fn evidence_literal(e: &Evidence) -> String {
         quote(&e.id), quote(&e.kind), quote(&e.sector), e.year, e.millipages / 1000, e.millipages % 1000, quote(&e.title))
 }
 
+const MAX_NESTING: usize = 24;
+
+/// Source with string literals and comments blanked.
+fn code_only(source: &str) -> String {
+    let (mut out, mut quote, mut escaped, mut comment) = (String::new(), None, false, false);
+    for c in source.chars() {
+        if comment {
+            comment = c != '\n';
+            if !comment {
+                out.push(c);
+            }
+        } else if let Some(q) = quote {
+            if !escaped && c == q {
+                quote = None;
+                out.push('"');
+            }
+            escaped = !escaped && c == '\\';
+        } else if c == '"' || c == '\'' {
+            quote = Some(c);
+            out.push('"');
+        } else if c == '#' {
+            comment = true;
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+/// A rule may define one function made of conditions and returns. Loops,
+/// assignment, repetition and deep nesting are refused before parsing, because
+/// tick and heap limits do not stop every builtin or the parser itself.
+fn restrict(policy: &str) -> Outcome<()> {
+    let code = code_only(policy);
+    let words: Vec<&str> = code
+        .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+        .filter(|w| !w.is_empty())
+        .collect();
+    for banned in ["for", "while", "lambda", "load", "range"] {
+        if words.contains(&banned) {
+            return Err(fail(format!(
+                "'{banned}' is not allowed; a rule is conditions and returns"
+            )));
+        }
+    }
+    if words.iter().filter(|w| **w == "def").count() != 1 {
+        return Err(fail("define exactly one function, eligible(req, ev)"));
+    }
+    let comparisons = ["==", "!=", "<=", ">="]
+        .iter()
+        .fold(code.clone(), |c, op| c.replace(op, " "));
+    if comparisons.contains('=') || code.contains('*') || code.contains("<<") {
+        return Err(fail("assignment, '*' and shifts are not allowed"));
+    }
+    let (mut depth, mut unary) = (0usize, 0usize);
+    for c in code.chars() {
+        match c {
+            '(' | '[' | '{' => depth += 1,
+            ')' | ']' | '}' => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+        unary = match c {
+            '-' | '~' | '+' => unary + 1,
+            c if c.is_whitespace() => unary,
+            _ => 0,
+        };
+        if depth > MAX_NESTING || unary > MAX_NESTING {
+            return Err(fail("expression is nested too deeply"));
+        }
+    }
+    if words.iter().filter(|w| **w == "not").count() > MAX_NESTING {
+        return Err(fail("too many 'not' operators"));
+    }
+    Ok(())
+}
+
 /// Evaluate `eligible(req, ev)` for each listed evidence item under strict bounds.
 /// No `load`, bounded ticks, heap and call depth. The result must be a bool.
 pub fn evaluate(
@@ -64,6 +140,7 @@ pub fn evaluate(
             format!("policy exceeds {MAX_POLICY_BYTES} bytes"),
         ));
     }
+    restrict(policy)?;
     let list: Vec<String> = items.iter().map(|e| evidence_literal(e)).collect();
     let call = format!(
         "\n[eligible({}, ev) for ev in [{}]]\n",
@@ -131,6 +208,10 @@ mod tests {
             "load(\"x.star\", \"y\")\ndef eligible(req, ev):\n    return True\n",
             "def eligible(req, ev):\n    for i in range(100000000):\n        pass\n    return True\n",
             "def nope():\n    pass\n",
+            "x = [0] * 1000000000\ndef eligible(req, ev):\n    return True\n",
+            "def eligible(req, ev):\n    return max(range(20000000)) > 0\n",
+            &format!("def eligible(req, ev):\n    return {}1\n", "-".repeat(3800)),
+            &format!("def eligible(req, ev):\n    return {}\n", "[".repeat(1900)),
         ] {
             assert_eq!(evaluate(policy, &r, &[&e[0]]).unwrap_err().code, "bad_policy", "{policy}");
         }

@@ -14,8 +14,8 @@ const selection = { requirement: 'R1-1', evidence: null, bound: null };
 
 describe('contract', () => {
   it('matches the keys Rust actually emits', () => {
-    expect(Object.keys(sample).sort()).toEqual(['budget', 'can_undo', 'citations', 'effort', 'evidence_text', 'goal', 'hidden_removed', 'policy', 'queue', 'rows', 'screen', 'sections', 'solicitation_text', 'title']);
-    expect(Object.keys(sample.rows[0]).sort()).toEqual(['cells', 'excluded', 'label', 'mandatory', 'note', 'points', 'requirement', 'section', 'status', 'text']);
+    expect(Object.keys(sample).sort()).toEqual(['budget', 'can_undo', 'citations', 'detached', 'effort', 'evidence_text', 'goal', 'hidden_removed', 'policy', 'queue', 'rows', 'screen', 'sections', 'solicitation_text', 'title']);
+    expect(Object.keys(sample.rows[0]).sort()).toEqual(['cells', 'excluded', 'label', 'mandatory', 'note', 'points', 'requirement', 'section', 'status', 'text', 'truncated']);
     expect(Object.keys(sample.rows[0].cells[0]).sort()).toEqual(['body', 'cited', 'evidence', 'kind', 'millipages', 'sector', 'source', 'state', 'title', 'verdict', 'year']);
   });
 });

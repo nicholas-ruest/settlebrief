@@ -1,6 +1,6 @@
 //! Judgment context: what a consultant observed after reading a pair.
 #![forbid(unsafe_code)]
-use sb_kernel::{DomainError, Outcome, MAX_NOTE_BYTES};
+use sb_kernel::{DomainError, Outcome, MAX_NOTE_CHARS};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -29,10 +29,10 @@ pub struct Ledger {
 
 impl Ledger {
     pub fn record(&mut self, judgment: Judgment) -> Outcome<()> {
-        if judgment.note.len() > MAX_NOTE_BYTES {
+        if judgment.note.chars().count() > MAX_NOTE_CHARS {
             return Err(DomainError::new(
                 "note_too_long",
-                format!("note exceeds {MAX_NOTE_BYTES} bytes"),
+                format!("note exceeds {MAX_NOTE_CHARS} characters"),
             ));
         }
         if judgment.requirement_digest.len() != 64 || judgment.evidence_digest.len() != 64 {
@@ -85,7 +85,7 @@ mod tests {
     fn bounds_are_enforced() {
         let mut l = Ledger::default();
         let mut long = j(Verdict::No);
-        long.note = "x".repeat(MAX_NOTE_BYTES + 1);
+        long.note = "é".repeat(MAX_NOTE_CHARS + 1);
         assert_eq!(l.record(long).unwrap_err().code, "note_too_long");
     }
 }

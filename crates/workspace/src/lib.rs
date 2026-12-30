@@ -3,7 +3,7 @@
 use sb_board::{corpus, Corpus};
 use sb_codec::{JudgmentRecord, NoteRecord, WorkspaceFile, VERSION};
 use sb_judgment::{Judgment, Ledger, Verdict};
-use sb_kernel::{DomainError, Outcome, MAX_NOTE_BYTES};
+use sb_kernel::{DomainError, Outcome, MAX_NOTE_CHARS};
 use sb_settlement::Goal;
 use std::collections::BTreeMap;
 
@@ -126,25 +126,37 @@ impl Workspace {
         note: &str,
     ) -> Outcome<()> {
         let (requirement_digest, evidence_digest) = self.pair(requirement_id, evidence_id)?;
+        let (requirement, evidence) = (requirement_id.to_string(), evidence_id.to_string());
         match verdict {
-            Some(verdict) => self.ledger.record(Judgment {
-                requirement_digest,
-                evidence_digest,
-                verdict,
-                note: note.into(),
-            }),
+            Some(verdict) => {
+                self.ledger.record(Judgment {
+                    requirement_digest,
+                    evidence_digest,
+                    verdict,
+                    note: note.into(),
+                })?;
+                self.event = Some(Event::VerdictRecorded {
+                    requirement,
+                    evidence,
+                    verdict,
+                });
+            }
             None => {
                 self.ledger.retract(&requirement_digest, &evidence_digest);
-                Ok(())
+                self.event = Some(Event::VerdictRetracted {
+                    requirement,
+                    evidence,
+                });
             }
         }
+        Ok(())
     }
 
     pub fn annotate(&mut self, requirement_id: &str, note: &str) -> Outcome<()> {
-        if note.len() > MAX_NOTE_BYTES {
+        if note.chars().count() > MAX_NOTE_CHARS {
             return Err(DomainError::new(
                 "note_too_long",
-                format!("note exceeds {MAX_NOTE_BYTES} bytes"),
+                format!("note exceeds {MAX_NOTE_CHARS} characters"),
             ));
         }
         let digest = self
@@ -160,6 +172,9 @@ impl Workspace {
         } else {
             self.notes.insert(digest, note.into());
         }
+        self.event = Some(Event::NoteChanged {
+            requirement: requirement_id.into(),
+        });
         Ok(())
     }
 
@@ -169,6 +184,7 @@ impl Workspace {
         }
         self.goal = goal;
         self.citations = citations;
+        self.event = Some(Event::GoalChanged { goal, citations });
         Ok(())
     }
 
@@ -228,11 +244,12 @@ impl Workspace {
             })?;
         }
         for n in file.notes {
-            if n.note.len() > MAX_NOTE_BYTES {
+            if n.note.chars().count() > MAX_NOTE_CHARS {
                 return Err(DomainError::new("bad_file", "note too long"));
             }
             ws.notes.insert(n.requirement_digest, n.note);
         }
+        ws.event = None;
         Ok(ws)
     }
 }
@@ -267,6 +284,21 @@ mod tests {
         .unwrap();
         let board = sb_board::derive(&ws.corpus, &ws.ledger, ws.goal, 1);
         assert_eq!(board.rows[0].cells, vec![None]);
+    }
+    #[test]
+    fn revision_event_counts_detached_verdicts() {
+        let mut ws = Workspace::open(S, E, P).unwrap();
+        ws.judge("R1-1", "A", Some(Verdict::Supports), "").unwrap();
+        assert!(matches!(ws.event, Some(Event::VerdictRecorded { .. })));
+        ws.revise(S, "## Migration | id: A | year: 2025\nchanged records", P)
+            .unwrap();
+        assert_eq!(
+            ws.event,
+            Some(Event::SourcesRevised {
+                requirements: 1,
+                detached: 1
+            })
+        );
     }
     #[test]
     fn rejects_unknown_pairs_and_settings() {

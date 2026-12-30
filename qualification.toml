@@ -17,7 +17,7 @@ note = "Current mechanism adapts a classical certain-answer idea; baseline is to
 [gates.domain_contexts_with_events_and_ports]
 met = false
 evidence = ""
-note = "No explicit domain events or repository ports."
+note = "Only the Workspace aggregate raises domain events; other contexts have none, and there are no repository port traits."
 
 [gates.independent_review_and_test_writer]
 met = false

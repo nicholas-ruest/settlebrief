@@ -46,7 +46,9 @@ export function navigator(view: View, selected: string, actions: Actions): HTMLE
 function verdictLine(view: View): HTMLElement | null {
   if (view.goal !== 'screen') return null;
   const blockers = view.rows.filter((r) => r.mandatory && r.status === 'gap').map((r) => r.requirement);
-  const [tone, text] = view.screen === true
+  const [tone, text] = !view.rows.some((r) => r.mandatory)
+    ? ['open', 'No mandatory requirement was found, so there is nothing to screen.']
+    : view.screen === true
     ? ['yes', 'Every mandatory requirement has supporting evidence.']
     : view.screen === false
       ? ['no', `Not ready to bid: ${blockers.join(', ') || 'a mandatory requirement'} has no full support in your library.`]
@@ -90,6 +92,7 @@ export function paper(view: View, selection: Selection, actions: Actions): HTMLE
       h('h1', {}, view.title),
       h('p', { class: budget.over ? 'length over' : 'length' }, length),
       view.hidden_removed ? h('p', { class: 'length over' }, `${view.hidden_removed} invisible characters were removed from the solicitation.`) : null,
+      view.detached ? h('p', { class: 'length over', role: 'status' }, `${view.detached} earlier verdict${view.detached === 1 ? '' : 's'} no longer apply because the text or rule changed. Read those pairs again.`) : null,
       verdictLine(view)),
     ...view.sections.map((section) => {
       const part = budget.parts.find((p) => p.number === section.number);
@@ -133,7 +136,8 @@ export function margin(view: View, selection: Selection, actions: Actions): HTML
     boundHere ? h('p', { class: 'bound', role: 'status' }, `${boundHere} is now cited under ${row.requirement}. `,
       h('button', { class: 'link', 'data-key': 'see', onclick: () => actions.goDocument() }, 'See it in the outline')) : null,
     row.cells.length ? h('ul', { class: 'evidence' }, ...row.cells.map((c) => (c === open ? card(c) : line(c))))
-      : h('p', { class: 'empty' }, row.excluded.length ? 'Your eligibility rule excluded every match.' : 'No item in your library mentions what this asks for.'),
+      : h('p', { class: 'empty' }, row.excluded.length ? 'Your eligibility rule excluded every match.' : 'No shared wording found in your library. It may describe this differently; check before calling it a gap.'),
+    row.truncated ? h('p', { class: 'excluded' }, `${row.truncated} further eligible matches are not shown; only the 8 most relevant are read.`) : null,
     row.excluded.length ? h('details', { class: 'excluded' }, h('summary', {}, `${row.excluded.length} excluded by your rule`),
       h('ul', {}, ...row.excluded.map((x) => h('li', {}, `${x.evidence}  ${x.title} (${x.year})`)))) : null,
     settledHere && view.queue.length ? h('button', { class: 'primary next', 'data-key': 'next', onclick: () => actions.next() },

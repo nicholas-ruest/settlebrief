@@ -123,6 +123,9 @@ test('keyboard, reduced motion and no sideways scroll', async ({ page }) => {
   await page.keyboard.press('Tab');
   await expect(page.locator('.skip')).toBeFocused();
   await pane(page, 'Evidence');
+  await page.keyboard.press('3');
+  await expect(progress(page)).toHaveText('0 read, up to 13 still in play');
+  await page.locator('[data-key="v-supports"]').focus();
   await page.keyboard.press('1');
   await expect(page.locator('.bound')).toBeVisible();
   await expect(page.locator('[data-key="next"]')).toBeFocused();
@@ -131,4 +134,21 @@ test('keyboard, reduced motion and no sideways scroll', async ({ page }) => {
   await pane(page, 'Outline');
   expect(await page.locator('.just-bound p').count()).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('unreadable saved work is kept, not overwritten', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => localStorage.setItem('settlebrief.v1', 'U0JSRjFnYXJiYWdl'));
+  await page.reload();
+  await expect(page.locator('.alert')).toContainText('unreadable copy was kept');
+  expect(await page.evaluate(() => localStorage.getItem('settlebrief.v1.unreadable'))).toBe('U0JSRjFnYXJiYWdl');
+});
+
+test('a note survives and the click that saved it still works', async ({ page }) => {
+  await open(page);
+  await pane(page, 'Outline');
+  await page.getByRole('textbox', { name: 'Response note' }).fill('é'.repeat(1500));
+  await page.getByRole('button', { name: 'Bid screen' }).click();
+  await expect(page.getByRole('button', { name: 'Bid screen' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('textbox', { name: 'Response note' })).toHaveValue('é'.repeat(1500));
 });

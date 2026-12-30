@@ -68,9 +68,10 @@ const actions: Actions = {
     focusKey(root.querySelector('[data-key="next"]') ? 'next' : 'v-supports');
   },
   note(requirement, note) {
-    run({ type: 'note', requirement, note });
-    // Redraw after the focus change that triggered this has finished.
-    setTimeout(() => render(), 0);
+    // No redraw here: replacing the page would swallow the click that moved focus,
+    // and a rejected note must stay in the box.
+    if (run({ type: 'note', requirement, note })) root.querySelector('[data-key="undo"]')?.removeAttribute('disabled');
+    else root.querySelector('.bar')?.after(h('div', { class: 'alert', role: 'alert' }, problem));
   },
   next() {
     const ask = view.queue.find((a) => a.requirement !== selection.requirement) ?? view.queue[0];
@@ -216,9 +217,21 @@ function render(): void {
 
 document.addEventListener('keydown', (event) => {
   const target = event.target as HTMLElement;
-  if (event.metaKey || event.ctrlKey || event.altKey || target.closest('input, textarea, select, dialog')) return;
+  // Single-key shortcuts act only while focus is inside the evidence panel.
+  if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || !target.closest('aside') || target.closest('input, textarea, select')) return;
   const verdict = ({ '1': 'supports', '2': 'partial', '3': 'no' } as const)[event.key as '1' | '2' | '3'];
   if (verdict) root.querySelector<HTMLButtonElement>(`aside [data-key="v-${verdict}"]`)?.click();
+});
+
+// Another tab saved: adopt its state rather than overwrite it on the next change.
+window.addEventListener('storage', (event) => {
+  if (event.key !== STORE || !event.newValue || !engine) return;
+  try {
+    view = JSON.parse(engine.load(fromBase64(event.newValue))) as View;
+    if (!view.rows.some((r) => r.requirement === selection.requirement)) selection = firstSelection();
+    problem = 'Updated with changes made in another tab.';
+    render();
+  } catch { /* keep this tab's state */ }
 });
 
 async function boot(): Promise<void> {
@@ -231,7 +244,9 @@ async function boot(): Promise<void> {
       view = JSON.parse(engine.load(fromBase64(saved))) as View;
       restored = true;
     } catch {
-      problem = 'Your saved outline could not be read, so the sample is shown instead.';
+      // Keep the unreadable data; the sample must not overwrite the only copy.
+      try { localStorage.setItem(`${STORE}.unreadable`, saved); } catch { /* storage is full or blocked */ }
+      problem = 'Your saved outline could not be read, so the sample is shown. The unreadable copy was kept in this browser.';
     }
   }
   if (!restored) {

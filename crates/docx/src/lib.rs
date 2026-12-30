@@ -5,7 +5,7 @@ use sb_outline::{label, Outline};
 
 fn escape(text: &str) -> String {
     text.chars()
-        .filter(|&c| c >= ' ' || c == '\t' || c == '\n')
+        .filter(|&c| (c >= ' ' || c == '\t' || c == '\n') && !matches!(c, '\u{FFFE}' | '\u{FFFF}'))
         .map(|c| match c {
             '&' => "&amp;".to_string(),
             '<' => "&lt;".to_string(),
@@ -17,14 +17,18 @@ fn escape(text: &str) -> String {
 }
 
 fn paragraph(style: &str, text: &str) -> String {
-    format!("<w:p><w:pPr><w:pStyle w:val=\"{style}\"/></w:pPr><w:r><w:t xml:space=\"preserve\">{}</w:t></w:r></w:p>", escape(text))
+    format!("<w:p><w:pPr><w:pStyle w:val=\"{style}\"/></w:pPr><w:r><w:t xml:space=\"preserve\">{}</w:t></w:r></w:p>", escape(text).replace('\n', "</w:t><w:br/><w:t xml:space=\"preserve\">"))
 }
 
 fn document(outline: &Outline, budget: &Budget) -> String {
     let mut body = paragraph("Title", &outline.title);
-    let limit = budget
-        .limit
-        .map_or("no stated limit".into(), |l| format!("limit {}", l / 1000));
+    let limit = budget.limit.map_or("no stated limit".into(), |l| {
+        format!(
+            "limit {}{}",
+            l / 1000,
+            if budget.over { ", OVER LIMIT" } else { "" }
+        )
+    });
     body += &paragraph(
         "Normal",
         &format!(

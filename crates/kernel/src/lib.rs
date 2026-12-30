@@ -9,8 +9,8 @@ pub const MAX_DOC_BYTES: usize = 200_000;
 pub const MAX_REQUIREMENTS: usize = 200;
 /// Largest number of evidence items in one library.
 pub const MAX_EVIDENCE: usize = 300;
-/// Largest consultant note, in bytes.
-pub const MAX_NOTE_BYTES: usize = 2_000;
+/// Largest consultant note, in characters.
+pub const MAX_NOTE_CHARS: usize = 2_000;
 
 /// A rejected input or command. `code` is stable and safe to branch on.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

@@ -13,12 +13,12 @@ export interface Row {
   requirement: string; section: string; points: number; text: string; label: string; mandatory: boolean;
   status: Status; cells: Cell[];
   excluded: { evidence: string; title: string; year: number }[];
-  note: string;
+  note: string; truncated: number;
 }
 export interface View {
   title: string; can_undo: boolean;
   sections: { number: string; title: string }[];
-  goal: Goal; citations: number; screen: boolean | null; hidden_removed: number;
+  goal: Goal; citations: number; screen: boolean | null; hidden_removed: number; detached: number;
   effort: { eligible: number; read: number; needed: number; avoided: number };
   rows: Row[];
   queue: { requirement: string; evidence: string }[];

@@ -66,16 +66,26 @@ pub fn clean(input: &str) -> Cleaned {
     Cleaned { text, removed }
 }
 
+fn singular(word: String) -> String {
+    if let Some(stem) = word.strip_suffix("ies").filter(|s| s.len() >= 3) {
+        return format!("{stem}y");
+    }
+    if let Some(stem) = word.strip_suffix("sses") {
+        return format!("{stem}ss");
+    }
+    match word.strip_suffix('s') {
+        Some(stem) if stem.len() >= 3 && !stem.ends_with(['s', 'u', 'i']) => stem.to_string(),
+        _ => word,
+    }
+}
+
 /// Lower-case content words with a light plural fold.
 pub fn tokens(input: &str) -> Vec<String> {
     input
         .split(|c: char| !c.is_alphanumeric())
         .map(str::to_lowercase)
         .filter(|w| w.chars().count() > 2 && !STOP.contains(&w.as_str()))
-        .map(|w| match w.strip_suffix('s') {
-            Some(stem) if stem.len() > 3 && !stem.ends_with('s') => stem.to_string(),
-            _ => w,
-        })
+        .map(singular)
         .collect()
 }
 

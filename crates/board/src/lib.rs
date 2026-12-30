@@ -21,6 +21,8 @@ pub struct Corpus {
     pub eligible: Vec<Vec<usize>>,
     /// Per requirement: retrieved but excluded by policy.
     pub excluded: Vec<Vec<usize>>,
+    /// Per requirement: eligible matches beyond the reading cap.
+    pub truncated: Vec<usize>,
 }
 
 pub fn corpus(solicitation_text: &str, evidence_text: &str, policy: &str) -> Outcome<Corpus> {
@@ -28,10 +30,10 @@ pub fn corpus(solicitation_text: &str, evidence_text: &str, policy: &str) -> Out
     let requirements = sb_requirements::extract(&solicitation)?;
     let evidence = sb_evidence::parse(evidence_text)?;
     let index = sb_retrieval::Index::new(&evidence);
-    let (mut eligible, mut excluded) = (vec![], vec![]);
+    let (mut eligible, mut excluded, mut truncated) = (vec![], vec![], vec![]);
     for requirement in &requirements {
         let found: Vec<usize> = index
-            .candidates(requirement, CANDIDATE_LIMIT)
+            .candidates(requirement, usize::MAX)
             .iter()
             .filter_map(|c| evidence.iter().position(|e| e.id == c.evidence_id))
             .collect();
@@ -47,6 +49,9 @@ pub fn corpus(solicitation_text: &str, evidence_text: &str, policy: &str) -> Out
             .filter(|(_, p)| **p)
             .map(|(i, _)| *i)
             .collect();
+        // Cap by relevance only after the rule has seen every match.
+        truncated.push(keep.len().saturating_sub(CANDIDATE_LIMIT));
+        keep.truncate(CANDIDATE_LIMIT);
         // Firm preference: newest, then shortest, then id.
         keep.sort_by(|&a, &b| {
             let (a, b) = (&evidence[a], &evidence[b]);
@@ -71,6 +76,7 @@ pub fn corpus(solicitation_text: &str, evidence_text: &str, policy: &str) -> Out
         evidence,
         eligible,
         excluded,
+        truncated,
     })
 }
 
@@ -120,6 +126,20 @@ pub fn derive(corpus: &Corpus, ledger: &Ledger, goal: Goal, k: usize) -> Board {
 mod tests {
     use super::*;
     const POLICY: &str = "def eligible(req, ev):\n    return ev[\"year\"] >= 2022\n";
+    #[test]
+    fn rule_runs_before_the_candidate_cap() {
+        let mut library: String = (0..9)
+            .map(|i| format!("## records migration | id: O{i} | year: 2015\nrecords migration\n"))
+            .collect();
+        library += "## Current | id: NEW | year: 2026\nOne records mention inside a much longer and otherwise unrelated narrative.\n";
+        let c = corpus(
+            "## 1 X\nThe vendor shall perform records migration.",
+            &library,
+            POLICY,
+        )
+        .unwrap();
+        assert_eq!(c.evidence[c.eligible[0][0]].id, "NEW");
+    }
     #[test]
     fn policy_excludes_and_preference_orders() {
         let c = corpus(

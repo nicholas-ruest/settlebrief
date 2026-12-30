@@ -44,7 +44,7 @@ fn should_reject_every_truncation_and_bit_flip_and_keep_state() {
 
 #[test]
 fn should_not_panic_when_checksummed_body_is_random() {
-    let mut s = sample();
+    let s = sample();
     let good = s.save().unwrap();
     let body = good[69..].to_vec();
     let mut rng = Rng(5);

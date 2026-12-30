@@ -4,7 +4,7 @@
 
 No account, nothing uploaded · MIT · **No live demo yet:** deployment is blocked until every release gate passes.
 
-A consultant starting a proposal has a solicitation and a library of past work. The slow, error-prone part is checking every requirement against every plausible item. Settlebrief extracts the requirements, proposes candidates, applies your firm's eligibility rule, and then asks you about a pair only if your answer could change what gets cited. Gaps and unread work stay labelled, and the outline exports to Word or Markdown.
+A consultant starting a proposal has a solicitation and a library of past work. The slow, error-prone part is checking every requirement against every plausible item. Settlebrief extracts the requirements, proposes candidates, applies your firm's eligibility rule, and then asks you about a pair only if your answer could change what gets cited. (For outlines that is the same as stopping at the first support; see the measurements.) Gaps and unread work stay labelled, and the outline exports to Word or Markdown.
 
 > **Status: INCOMPLETE. CI fails on purpose at the release qualification step.** The nightly build contract this comes from requires three Ruvnet integrations; this application has none, because no eligible project had an honest runtime role. Other shortfalls are listed under [Limits](#limits-and-non-claims).
 
@@ -74,11 +74,11 @@ cd web && npx playwright install chromium           # once, for browser tests
 ./scripts/validate.sh                               # the one fixed validation command
 ```
 
-`validate.sh` runs inventory and SVG checks, format, warning-denied Clippy, tests, release build, docs, the unsafe-code scan, RustSec, the held-out benchmark, contract drift, then a locked frontend install, WASM build, typecheck, lint, unit tests, production build, production dependency audit and the browser journeys. CI runs the same command on each commit and deploys only if it passes, including the release qualification in `qualification.toml`.
+`validate.sh` runs inventory and SVG checks, format, warning-denied Clippy, tests, release build, docs, the unsafe-code scan, RustSec, the held-out benchmark, contract drift, then a locked frontend install, WASM build, typecheck, lint, unit tests, production build, production dependency audit, the browser journeys with an automated WCAG A/AA scan, and finally release qualification. CI runs the same command on each commit and deploys only if it passes, including the release qualification in `qualification.toml`.
 
 ## Layout
 
-21 Rust crates, 11 [bounded contexts](docs/context-map.md) and 26 [decision records](docs/adr/README.md). `python3 scripts/inventory.py` prints the counts: 2,031 non-test Rust lines, 442 TypeScript presentation lines, no handwritten JavaScript.
+21 Rust crates, 11 [bounded contexts](docs/context-map.md) and 26 [decision records](docs/adr/README.md). `python3 scripts/inventory.py` prints the counts: 3,095 non-test Rust lines, 469 TypeScript presentation lines, no handwritten JavaScript.
 
 ## Privacy and security
 
@@ -91,7 +91,7 @@ Documents never leave the browser; the content security policy limits connection
 - A bid screen needs at least one mandatory requirement, and it is advice, not a decision.
 - Requirements come from modal verbs in pasted text. PDF and Word import are not supported.
 - Page estimates are planning hints, not layout.
-- The contexts do not publish explicit domain event types or repository traits, so the domain-depth target is only partly met.
+- Only the Workspace aggregate raises domain events, and there are no repository port traits, so the domain-depth target is only partly met.
 - `cargo audit` reports 13 informational warnings (unmaintained or unsound transitive crates) and no vulnerabilities.
 - Eligibility and protobuf tooling make the WebAssembly about 4 MB (1.5 MB gzipped).
 - Settlement is a known certain-answer idea applied to a review workflow. No novelty or "first" claim is made.

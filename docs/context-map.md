@@ -30,5 +30,6 @@ flowchart LR
 | Budget | estimate, target | `Budget` | each cited item charged once | `budget` · shared_evidence_is_charged_once_and_limit_checked |
 | Workspace | command, history | `Workspace` | a rejected command changes nothing | `workspace`, `app` · rejected_input_preserves_accepted_state |
 
-Known depth gaps: these contexts do not publish explicit domain event types or
-repository port traits. State changes are command results on the Workspace aggregate.
+Known depth gaps: only the Workspace aggregate raises domain events
+(`sb_workspace::Event`); the other contexts raise none, and no context defines a
+repository port trait.

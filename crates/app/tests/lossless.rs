@@ -100,7 +100,7 @@ fn should_match_reading_everything_when_verdicts_are_random() {
         }
         let goal = ["outline", "screen"][rng.below(2)];
         let k = 1 + rng.below(3);
-        v = settings(&mut a, goal, k);
+        let _ = settings(&mut a, goal, k);
         // Wander: change goal/k, judge out of order, retract, undo.
         for _ in 0..rng.below(12) {
             if all.is_empty() {

@@ -30,6 +30,8 @@ pub struct RowView {
     pub text: String,
     /// Requirement text without its boilerplate opening, for the navigator.
     pub label: String,
+    /// A few words naming the topic, short enough for the navigator.
+    pub title: String,
     pub mandatory: bool,
     pub status: sb_coverage::Status,
     pub cells: Vec<Cell>,
@@ -114,6 +116,44 @@ fn short_label(text: &str) -> String {
         .map_or_else(String::new, |c| c.to_uppercase().chain(chars).collect())
 }
 
+/// Cut a label at its first qualifying clause so the navigator never truncates.
+/// A cut that would leave a single word is skipped.
+fn short_title(label: &str) -> String {
+    let mut rest = label;
+    for verb in ["Support ", "Hold ", "Provide ", "Include "] {
+        if let Some(tail) = rest.strip_prefix(verb) {
+            rest = tail;
+            break;
+        }
+    }
+    let cut = [
+        " without ",
+        " after ",
+        " before ",
+        " for ",
+        " that ",
+        " which ",
+        " when ",
+        " while ",
+        " is ",
+        " are ",
+        " with ",
+        ", ",
+    ]
+    .iter()
+    .filter_map(|mark| rest.find(mark))
+    .filter(|&at| rest[..at].contains(' '))
+    .min();
+    let words: Vec<&str> = rest[..cut.unwrap_or(rest.len())]
+        .split_whitespace()
+        .collect();
+    let title = words[..words.len().min(6)].join(" ");
+    let mut chars = title.chars();
+    chars
+        .next()
+        .map_or_else(String::new, |c| c.to_uppercase().chain(chars).collect())
+}
+
 fn board(ws: &Workspace) -> Board {
     derive(&ws.corpus, &ws.ledger, ws.goal, ws.citations)
 }
@@ -155,6 +195,7 @@ pub fn view(ws: &Workspace) -> View {
             points: r.points,
             text: r.text.clone(),
             label: short_label(&r.text),
+            title: short_title(&short_label(&r.text)),
             mandatory: b.rows[i].mandatory,
             status: b.coverage[i].status,
             cells: c.eligible[i]
@@ -223,7 +264,30 @@ pub fn view(ws: &Workspace) -> View {
 
 #[cfg(test)]
 mod tests {
-    use super::short_label;
+    use super::{short_label, short_title};
+    #[test]
+    fn titles_stop_at_the_first_clause_but_keep_two_words() {
+        for (label, title) in [
+            (
+                "Migrating member records without service interruption",
+                "Migrating member records",
+            ),
+            ("Data quality is validated after migration", "Data quality"),
+            (
+                "Support accessibility conformance testing",
+                "Accessibility conformance testing",
+            ),
+            ("Staff training for the service desk", "Staff training"),
+            (
+                "Hold FedRAMP High authorization",
+                "FedRAMP High authorization",
+            ),
+            ("Plans for recovery", "Plans for recovery"),
+            ("", ""),
+        ] {
+            assert_eq!(short_title(label), title, "{label}");
+        }
+    }
     #[test]
     fn labels_drop_boilerplate_and_points() {
         assert_eq!(

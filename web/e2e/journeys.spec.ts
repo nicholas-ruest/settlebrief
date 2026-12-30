@@ -152,3 +152,22 @@ test('a note survives and the click that saved it still works', async ({ page })
   await expect(page.getByRole('button', { name: 'Bid screen' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('textbox', { name: 'Response note' })).toHaveValue('é'.repeat(1500));
 });
+
+test('long unbroken values wrap and the export menu returns focus', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Sources' }).click();
+  await page.getByRole('textbox', { name: 'Solicitation text' }).fill(`# ${'T'.repeat(90)}\n## 1 ${'S'.repeat(90)}\nThe vendor shall migrate ${'records'.repeat(30)}.`);
+  await page.getByRole('button', { name: 'Apply changes' }).click();
+  await expect(page.locator('[data-key="sources"]')).toBeFocused();
+  const overflow = () => page.evaluate(() => Math.max(...[document.documentElement, ...document.querySelectorAll('nav, main, aside')]
+    .map((n) => n.scrollWidth - n.clientWidth)));
+  for (const name of ['Contents', 'Outline', 'Evidence'] as const) {
+    await pane(page, name);
+    expect(await overflow(), name).toBeLessThanOrEqual(0);
+  }
+  const summary = page.locator('summary', { hasText: 'Export' });
+  await summary.click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('details.menu[open]')).toHaveCount(0);
+  await expect(summary).toBeFocused();
+});

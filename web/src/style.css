@@ -42,13 +42,13 @@ button:disabled { opacity: 0.45; cursor: default; }
 .alert { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.5rem 1rem; background: #fbe9e6; color: var(--gap); border-bottom: 1px solid #e8bdb6; }
 
 .desk { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr) minmax(19rem, 24rem); }
-nav, main, aside { overflow-y: auto; min-width: 0; }
+nav, main, aside { overflow-y: auto; min-width: 0; overflow-wrap: anywhere; }
 nav { padding: 1.25rem 0.75rem; border-right: 1px solid var(--rule); }
 nav h3 { font: 600 var(--t2) var(--sans); margin: 1rem 0.5rem 0.25rem; display: flex; gap: 0.5rem; }
 nav section:first-child h3 { margin-top: 0; }
 .nav-item { display: flex; gap: 0.5rem; width: 100%; text-align: left; border: 0; background: none; padding: 0.3rem 0.5rem; }
 .nav-item[aria-current="true"] { background: var(--paper); box-shadow: inset 3px 0 0 var(--accent); }
-.nav-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; line-height: 1.35; }
+.nav-text { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
 .mark { width: 1rem; flex: none; text-align: center; color: var(--muted); }
 .covered .mark { color: var(--ok); }
 .gap .mark { color: var(--gap); }
@@ -98,6 +98,10 @@ aside h2 { font: 600 var(--t4) var(--serif); }
 .rest .cited .ev-line { box-shadow: inset 3px 0 0 var(--ok); padding-left: 0.6rem; }
 .ev.open { background: var(--paper); border: 1px solid var(--rule); border-left: 4px solid #c99700; border-radius: 4px; padding: 1rem; }
 .ev.open.cited { box-shadow: inset 4px 0 0 var(--ok); }
+.relation { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-bottom: 0.6rem; font-size: var(--t1); }
+.chip { border: 1px solid var(--accent); border-radius: 999px; padding: 0.1rem 0.6rem; color: var(--accent); font-weight: 600; }
+.chip.source { background: var(--mark); border-color: #c99700; color: var(--ink); }
+.link-word { color: var(--muted); }
 .ev-source { font-size: var(--t1); color: var(--muted); }
 .ev h3 { font: 600 var(--t4) var(--serif); margin: 0.15rem 0 0.5rem; }
 .ev-body { font: var(--t3)/1.6 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; }

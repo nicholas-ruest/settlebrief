@@ -178,7 +178,7 @@ function toolbar(): HTMLElement {
   const depth = h('select', { 'data-key': 'depth', onchange: (e) => { run({ type: 'settings', goal: view.goal, citations: Number((e.target as HTMLSelectElement).value) }); render(); } },
     ...[1, 2, 3].map((n) => h('option', { value: String(n) }, `${n}`)));
   depth.value = String(view.citations);
-  const item = (label: string, onclick: () => void) => h('button', { onclick: (e) => { (e.target as HTMLElement).closest('details')?.removeAttribute('open'); onclick(); } }, label);
+  const item = (label: string, onclick: () => void) => h('button', { onclick: (e) => { const menu = (e.target as HTMLElement).closest('details'); menu?.removeAttribute('open'); menu?.querySelector('summary')?.focus(); onclick(); } }, label);
   return h('header', { class: 'bar' },
     h('p', { class: 'brand' }, 'Settlebrief'),
     h('div', { class: 'modes', role: 'group', 'aria-label': 'Question' }, mode('outline', 'Build outline'), mode('screen', 'Bid screen')),
@@ -214,6 +214,20 @@ function render(): void {
   if (main) main.scrollTop = scroll;
   if (focused) focusKey(focused);
 }
+
+const openMenu = (): HTMLDetailsElement | null => root.querySelector('details.menu[open]');
+
+// The export menu closes like a menu: Escape returns focus, a click outside dismisses it.
+document.addEventListener('keydown', (event) => {
+  const menu = openMenu();
+  if (event.key !== 'Escape' || !menu) return;
+  menu.removeAttribute('open');
+  menu.querySelector('summary')?.focus();
+});
+document.addEventListener('click', (event) => {
+  const menu = openMenu();
+  if (menu && !menu.contains(event.target as Node)) menu.removeAttribute('open');
+}, true);
 
 document.addEventListener('keydown', (event) => {
   const target = event.target as HTMLElement;

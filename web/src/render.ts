@@ -35,11 +35,11 @@ export function navigator(view: View, selected: string, actions: Actions): HTMLE
       h('ul', {}, ...view.rows.filter((r) => r.section === section.number).map((row) => h('li', {},
         h('button', {
           class: `nav-item ${row.status}`, 'data-key': `nav-${row.requirement}`,
-          'aria-current': row.requirement === selected ? 'true' : undefined,
+          'aria-current': row.requirement === selected ? 'true' : undefined, title: row.text,
           onclick: () => actions.select(row.requirement),
         },
         h('span', { class: 'mark', 'aria-hidden': 'true' }, MARK[row.status]),
-        h('span', { class: 'nav-text' }, h('small', {}, row.requirement), row.label),
+        h('span', { class: 'nav-text' }, h('small', {}, row.requirement), row.title),
         h('span', { class: 'sr-only' }, `, ${STATUS[row.status]}`))))))));
 }
 
@@ -77,7 +77,7 @@ function block(row: Row, selection: Selection, actions: Actions): HTMLElement {
       h('span', { class: `status ${row.status}` }, STATUS[row.status])),
     ...cited.map((c) => h('blockquote', { class: `cite${selection.bound === `${row.requirement}/${c.evidence}` ? ' just-bound' : ''}` },
       h('p', {}, c.body),
-      h('footer', {}, h('button', { class: 'link', 'data-key': `cite-${row.requirement}-${c.evidence}`, onclick: () => actions.select(row.requirement, c.evidence) }, `${c.evidence}, ${c.title}`),
+      h('footer', {}, 'Proof from ', h('button', { class: 'link', 'data-key': `cite-${row.requirement}-${c.evidence}`, onclick: () => actions.select(row.requirement, c.evidence) }, `${c.evidence}, ${c.title}`),
         ` (${c.year}) · ${c.verdict === 'partial' ? 'partial' : 'supports'} · source ${c.source}`))),
     active && openCell(row, selection) && !openCell(row, selection)?.cited
       ? h('p', { class: 'reading' }, h('strong', {}, `Reading ${openCell(row, selection)?.evidence}`), ` ${openCell(row, selection)?.title}. Your verdict decides whether it is cited here.`)
@@ -126,6 +126,10 @@ export function margin(view: View, selection: Selection, actions: Actions): HTML
       'aria-keyshortcuts': key, onclick: () => actions.judge(row.requirement, cell.evidence, verdict),
     }, label, h('kbd', { 'aria-hidden': 'true' }, key));
     return h('li', { class: `ev open ${cell.state}${cell.cited ? ' cited' : ''}` },
+      h('p', { class: 'relation' },
+        h('span', { class: 'chip source' }, `Source ${cell.evidence}`),
+        h('span', { class: 'link-word' }, cell.cited ? 'is cited under' : cell.verdict ? 'was judged for' : 'is being checked for'),
+        h('span', { class: 'chip' }, `${row.requirement} ${row.title}`)),
       h('p', { class: 'ev-source' }, `${cell.evidence} · ${cell.kind} · ${cell.sector} · ${cell.year} · ${pages(cell.millipages)} pp`),
       h('h3', {}, cell.title),
       h('p', { class: 'ev-body' }, cell.body),

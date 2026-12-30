@@ -10,7 +10,7 @@ export interface Cell {
   state: CellState; verdict: Verdict | null; cited: boolean;
 }
 export interface Row {
-  requirement: string; section: string; points: number; text: string; label: string; mandatory: boolean;
+  requirement: string; section: string; points: number; text: string; label: string; title: string; mandatory: boolean;
   status: Status; cells: Cell[];
   excluded: { evidence: string; title: string; year: number }[];
   note: string; truncated: number;

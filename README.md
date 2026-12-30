@@ -81,7 +81,7 @@ cd web && npx playwright install chromium           # once, for browser tests
 
 ## Layout
 
-21 Rust crates, 11 [bounded contexts](docs/context-map.md) and 27 [decision records](docs/adr/README.md). `python3 scripts/inventory.py` prints the counts: 3,135 non-test Rust lines, 485 TypeScript presentation lines, no handwritten JavaScript.
+21 Rust crates, 11 [bounded contexts](docs/context-map.md) and 27 [decision records](docs/adr/README.md). `python3 scripts/inventory.py` prints the counts: 3,279 non-test Rust lines, 470 TypeScript presentation lines, no handwritten JavaScript.
 
 ## Privacy and security
 

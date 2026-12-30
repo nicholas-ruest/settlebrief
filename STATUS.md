@@ -4,13 +4,8 @@
 
 ## Unmet gates (`qualification.toml`; CI fails on them)
 - Ruvnet integrations 0 of 3.
-- No qualifying frontier result: against stop-at-first-support, settlement saves 0% of reads in outline mode. The bid-screen ordering heuristic saves 71% on synthetic data.
-- Domain depth: only one aggregate raises events; no repository ports.
+- No qualifying frontier result. For outlines no method can beat stopping at the first support under the app's assumptions (see README).
+- Domain depth: only the Workspace aggregate raises events; one repository port.
 
-## Done
-- Independent reviewer and separate test writer; their defects fixed (`docs/review.md`).
-- 66 Rust tests, 5 frontend tests, 18 browser runs on desktop and mobile including a WCAG A/AA scan.
-- Cooldown and peer comparison (`docs/selections.md`).
-
-## Final state
-- Local and hosted validation of `0b29668` pass every stage except release qualification. Deploy skipped. Receipt: `FINAL.md`.
+## State
+Independent verification finished; see `FINAL.md`.

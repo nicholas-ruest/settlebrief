@@ -54,7 +54,7 @@ function verdictLine(view: View): HTMLElement | null {
   return h('p', { class: `screen-line ${tone}`, role: 'status' }, text);
 }
 
-function block(row: Row, view: View, selection: Selection, actions: Actions): HTMLElement {
+function block(row: Row, selection: Selection, actions: Actions): HTMLElement {
   const active = row.requirement === selection.requirement;
   const cited = row.cells.filter((c) => c.cited);
   return h('article', { class: `req ${row.status}${active ? ' active' : ''}`, id: `req-${row.requirement}` },
@@ -96,7 +96,7 @@ export function paper(view: View, selection: Selection, actions: Actions): HTMLE
       return h('section', { class: 'part' },
         h('h2', {}, h('span', { class: 'num' }, section.number), section.title),
         part ? h('p', { class: 'part-length' }, `${pages(part.estimated)} pp${part.target ? ` of roughly ${pages(part.target)} pp by points` : ''}`) : null,
-        ...view.rows.filter((r) => r.section === section.number).map((r) => block(r, view, selection, actions)));
+        ...view.rows.filter((r) => r.section === section.number).map((r) => block(r, selection, actions)));
     }));
 }
 

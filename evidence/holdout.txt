@@ -1,0 +1,3 @@
+outline_k1: baseline=60864 candidate=35991 reduction=40.87% mismatches=0 threshold=25% pass=true
+screen: baseline=60864 candidate=494 reduction=99.19% mismatches=0 threshold=40% pass=true
+outline_k2_report_only: baseline=60864 candidate=51167 reduction=15.93% mismatches=0 threshold=0% pass=true

@@ -212,7 +212,7 @@ mod tests {
     fn restart_restores_view() {
         let mut a = Session::default();
         a.apply(r#"{"type":"sample"}"#).unwrap();
-        let v = a
+        let mut v = a
             .apply(r#"{"type":"settings","goal":"screen","citations":1}"#)
             .unwrap();
         let mut b = Session::default();

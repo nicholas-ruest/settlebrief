@@ -171,3 +171,14 @@ test('long unbroken values wrap and the export menu returns focus', async ({ pag
   await expect(page.locator('details.menu[open]')).toHaveCount(0);
   await expect(summary).toBeFocused();
 });
+
+test('verdict labels stay on one line', async ({ page }) => {
+  await open(page);
+  await pane(page, 'Evidence');
+  const heights = await page.locator('.verdicts button').evaluateAll((nodes) => nodes.map((n) => {
+    const range = document.createRange();
+    range.selectNodeContents(n.firstChild!);
+    return range.getClientRects().length;
+  }));
+  expect(heights).toEqual([1, 1, 1]);
+});

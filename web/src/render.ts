@@ -130,7 +130,7 @@ export function margin(view: View, selection: Selection, actions: Actions): HTML
         h('span', { class: 'chip source' }, `Source ${cell.evidence}`),
         h('span', { class: 'link-word' }, cell.cited ? 'is cited under' : cell.verdict ? 'was judged for' : 'is being checked for'),
         h('span', { class: 'chip' }, `${row.requirement} ${row.title}`)),
-      h('p', { class: 'ev-source' }, `${cell.evidence} · ${cell.kind} · ${cell.sector} · ${cell.year} · ${pages(cell.millipages)} pp`),
+      h('p', { class: 'ev-source' }, `${cell.kind} · ${cell.sector} · ${cell.year} · ${pages(cell.millipages)} pp`),
       h('h3', {}, cell.title),
       h('p', { class: 'ev-body' }, cell.body),
       h('p', { class: 'ev-ask' }, `Does this support ${row.requirement}: ${row.label.charAt(0).toLowerCase()}${row.label.slice(1)}?`),

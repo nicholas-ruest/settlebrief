@@ -53,6 +53,7 @@ nav section:first-child h3 { margin-top: 0; }
 .covered .mark { color: var(--ok); }
 .gap .mark { color: var(--gap); }
 .num { color: var(--muted); font-variant-numeric: tabular-nums; }
+.nav-text small { font: 600 var(--t1) var(--sans); color: var(--accent); margin-right: 0.4rem; }
 
 main { padding: 2rem 1.5rem 6rem; }
 .paper { max-width: 46rem; margin: 0 auto; background: var(--paper); padding: 3.5rem 3.5rem 4rem; box-shadow: 0 1px 2px rgb(0 0 0 / 10%), 0 12px 32px rgb(0 0 0 / 8%); font-family: var(--serif); font-size: var(--t3); line-height: 1.6; }
@@ -78,6 +79,7 @@ h1 { font-size: var(--t6); line-height: 1.15; font-weight: 600; margin: 0.25rem 
 .cite footer .link { font-size: inherit; }
 .just-bound p { background: var(--mark); animation: bind 1.4s ease-out; }
 @keyframes bind { from { transform: translateX(2rem); opacity: 0; } 30% { opacity: 1; } to { transform: none; } }
+.reading { margin-top: 0.75rem; padding: 0.5rem 0.75rem; border-left: 4px solid #c99700; background: #fdf6da; font: var(--t2) var(--sans); }
 .gap-note { margin-top: 0.5rem; color: var(--gap); font-style: italic; }
 .note { display: block; margin-top: 0.75rem; }
 .note span { font: var(--t1) var(--sans); color: var(--muted); }
@@ -89,9 +91,12 @@ aside h2 { font: 600 var(--t4) var(--serif); }
 .evidence { display: grid; gap: 0.5rem; }
 .ev-line { display: grid; gap: 0.1rem; width: 100%; text-align: left; white-space: pre-wrap; }
 .ev-line span { font-size: var(--t1); color: var(--muted); }
-.ev.settled .ev-line, .ev.irrelevant .ev-line { background: transparent; border-style: dashed; }
-.ev.cited .ev-line { border-left: 4px solid var(--ok); }
-.ev.open { background: var(--paper); border: 1px solid var(--accent); border-radius: 4px; padding: 1rem; }
+.others { font: var(--t1) var(--sans); color: var(--muted); margin: 1rem 0 0.25rem; }
+.rest { gap: 0; border-top: 1px solid var(--rule); }
+.rest .ev-line { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; padding: 0.5rem 0.25rem; }
+.rest .settled strong, .rest .irrelevant strong { font-weight: 400; color: var(--muted); }
+.rest .cited .ev-line { box-shadow: inset 3px 0 0 var(--ok); padding-left: 0.6rem; }
+.ev.open { background: var(--paper); border: 1px solid var(--rule); border-left: 4px solid #c99700; border-radius: 4px; padding: 1rem; }
 .ev.open.cited { box-shadow: inset 4px 0 0 var(--ok); }
 .ev-source { font-size: var(--t1); color: var(--muted); }
 .ev h3 { font: 600 var(--t4) var(--serif); margin: 0.15rem 0 0.5rem; }

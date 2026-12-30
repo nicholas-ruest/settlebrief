@@ -39,8 +39,8 @@ export function navigator(view: View, selected: string, actions: Actions): HTMLE
           onclick: () => actions.select(row.requirement),
         },
         h('span', { class: 'mark', 'aria-hidden': 'true' }, MARK[row.status]),
-        h('span', { class: 'nav-text' }, row.label),
-        h('span', { class: 'sr-only' }, `, ${row.requirement}, ${STATUS[row.status]}`))))))));
+        h('span', { class: 'nav-text' }, h('small', {}, row.requirement), row.label),
+        h('span', { class: 'sr-only' }, `, ${STATUS[row.status]}`))))))));
 }
 
 function verdictLine(view: View): HTMLElement | null {
@@ -54,6 +54,12 @@ function verdictLine(view: View): HTMLElement | null {
       ? ['no', `Not ready to bid: ${blockers.join(', ') || 'a mandatory requirement'} has no full support in your library.`]
       : ['open', 'Still open. Read the highlighted evidence to settle whether you can bid.'];
   return h('p', { class: `screen-line ${tone}`, role: 'status' }, text);
+}
+
+/** The evidence panel and the page must agree on which excerpt is being read. */
+export function openCell(row: Row, selection: Selection): Cell | null {
+  return row.cells.find((c) => c.evidence === selection.evidence)
+    ?? row.cells.find((c) => c.state === 'needed') ?? row.cells.find((c) => c.cited) ?? null;
 }
 
 function block(row: Row, selection: Selection, actions: Actions): HTMLElement {
@@ -73,6 +79,9 @@ function block(row: Row, selection: Selection, actions: Actions): HTMLElement {
       h('p', {}, c.body),
       h('footer', {}, h('button', { class: 'link', 'data-key': `cite-${row.requirement}-${c.evidence}`, onclick: () => actions.select(row.requirement, c.evidence) }, `${c.evidence}, ${c.title}`),
         ` (${c.year}) · ${c.verdict === 'partial' ? 'partial' : 'supports'} · source ${c.source}`))),
+    active && openCell(row, selection) && !openCell(row, selection)?.cited
+      ? h('p', { class: 'reading' }, h('strong', {}, `Reading ${openCell(row, selection)?.evidence}`), ` ${openCell(row, selection)?.title}. Your verdict decides whether it is cited here.`)
+      : null,
     row.status === 'gap' ? h('p', { class: 'gap-note' }, 'Nothing eligible in the library supports this. Add evidence under Sources, or plan a teaming partner or an exception.') : null,
     active || row.note ? h('label', { class: 'note' }, h('span', {}, 'Response note'),
       (() => {
@@ -106,8 +115,7 @@ export function paper(view: View, selection: Selection, actions: Actions): HTMLE
 export function margin(view: View, selection: Selection, actions: Actions): HTMLElement {
   const row = view.rows.find((r) => r.requirement === selection.requirement);
   if (!row) return h('aside', { 'aria-label': 'Evidence' }, h('p', {}, 'Choose a requirement.'));
-  const open = row.cells.find((c) => c.evidence === selection.evidence)
-    ?? row.cells.find((c) => c.state === 'needed') ?? row.cells.find((c) => c.cited) ?? null;
+  const open = openCell(row, selection);
   const settledHere = !row.cells.some((c) => c.state === 'needed');
   const nextUp = view.queue.find((a) => a.requirement !== row.requirement) ?? view.queue[0];
   const boundHere = selection.bound?.startsWith(`${row.requirement}/`) ? selection.bound.split('/')[1] : null;
@@ -121,7 +129,7 @@ export function margin(view: View, selection: Selection, actions: Actions): HTML
       h('p', { class: 'ev-source' }, `${cell.evidence} · ${cell.kind} · ${cell.sector} · ${cell.year} · ${pages(cell.millipages)} pp`),
       h('h3', {}, cell.title),
       h('p', { class: 'ev-body' }, cell.body),
-      h('p', { class: 'ev-ask' }, `Does this support ${row.requirement}?`),
+      h('p', { class: 'ev-ask' }, `Does this support ${row.requirement}: ${row.label.charAt(0).toLowerCase()}${row.label.slice(1)}?`),
       h('div', { class: 'verdicts', role: 'group', 'aria-label': `Verdict for ${cell.evidence}` },
         choose('supports', 'Supports', '1'), choose('partial', 'Partly', '2'), choose('no', 'No', '3')),
       cell.verdict ? h('button', { class: 'link', 'data-key': 'retract', onclick: () => actions.judge(row.requirement, cell.evidence, null) }, 'Clear my verdict') : null);
@@ -135,7 +143,9 @@ export function margin(view: View, selection: Selection, actions: Actions): HTML
     h('p', { class: 'margin-req' }, row.text),
     boundHere ? h('p', { class: 'bound', role: 'status' }, `${boundHere} is now cited under ${row.requirement}. `,
       h('button', { class: 'link', 'data-key': 'see', onclick: () => actions.goDocument() }, 'See it in the outline')) : null,
-    row.cells.length ? h('ul', { class: 'evidence' }, ...row.cells.map((c) => (c === open ? card(c) : line(c))))
+    open ? h('ul', { class: 'evidence' }, card(open)) : null,
+    row.cells.length > (open ? 1 : 0) ? h('h3', { class: 'others' }, open ? 'Other candidates' : 'Candidates') : null,
+    row.cells.length ? h('ul', { class: 'evidence rest' }, ...row.cells.filter((c) => c !== open).map(line))
       : h('p', { class: 'empty' }, row.excluded.length ? 'Your eligibility rule excluded every match.' : 'No shared wording found in your library. It may describe this differently; check before calling it a gap.'),
     row.truncated ? h('p', { class: 'excluded' }, `${row.truncated} further eligible matches are not shown; only the 8 most relevant are read.`) : null,
     row.excluded.length ? h('details', { class: 'excluded' }, h('summary', {}, `${row.excluded.length} excluded by your rule`),

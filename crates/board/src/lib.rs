@@ -38,11 +38,8 @@ pub fn corpus(solicitation_text: &str, evidence_text: &str, policy: &str) -> Out
             .filter_map(|c| evidence.iter().position(|e| e.id == c.evidence_id))
             .collect();
         let items: Vec<&Evidence> = found.iter().map(|&i| &evidence[i]).collect();
-        let passes = if items.is_empty() {
-            vec![]
-        } else {
-            sb_eligibility::evaluate(policy, requirement, &items)?
-        };
+        // Evaluated even with no matches, so a broken rule is never accepted.
+        let passes = sb_eligibility::evaluate(policy, requirement, &items)?;
         let mut keep: Vec<usize> = found
             .iter()
             .zip(&passes)

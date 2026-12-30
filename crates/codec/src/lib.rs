@@ -13,7 +13,8 @@ pub use pb::settlebrief::v1::{JudgmentRecord, NoteRecord, WorkspaceFile};
 pub const VERSION: u32 = 1;
 const MAGIC: &[u8] = b"SBRF1";
 /// Largest workspace file accepted.
-pub const MAX_FILE_BYTES: usize = 2_000_000;
+/// Covers every accepted workspace: 1,600 pairs with maximum-length notes.
+pub const MAX_FILE_BYTES: usize = 16_000_000;
 
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()

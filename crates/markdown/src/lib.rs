@@ -6,7 +6,13 @@ use sb_outline::{label, Outline};
 /// Keep untrusted text on one line and inert as Markdown or HTML.
 fn inline(text: &str) -> String {
     text.chars()
-        .map(|c| if c == '\n' { ' ' } else { c })
+        .map(|c| {
+            if c.is_control() || matches!(c, '\u{2028}' | '\u{2029}') {
+                ' '
+            } else {
+                c
+            }
+        })
         .flat_map(|c| {
             let escape = matches!(
                 c,

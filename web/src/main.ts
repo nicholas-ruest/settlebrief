@@ -101,7 +101,7 @@ async function openFile(input: HTMLInputElement): Promise<void> {
   const file = input.files?.[0];
   input.value = '';
   if (!file) return;
-  if (file.size > 2_000_000) problem = 'That file is larger than 2 MB. Your work is unchanged.';
+  if (file.size > 16_000_000) problem = 'That file is larger than 16 MB. Your work is unchanged.';
   else {
     try {
       view = JSON.parse(engine.load(new Uint8Array(await file.arrayBuffer()))) as View;

@@ -56,7 +56,7 @@ fn none() -> DomainError {
 impl Session {
     /// Apply one command atomically and return the new view.
     pub fn apply(&mut self, json: &str) -> Outcome<View> {
-        if json.len() > 3 * sb_kernel::MAX_DOC_BYTES {
+        if json.len() > 16 * sb_kernel::MAX_DOC_BYTES {
             return Err(DomainError::new("too_large", "command is too large"));
         }
         let command: Command = serde_json::from_str(json)

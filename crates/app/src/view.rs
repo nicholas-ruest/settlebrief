@@ -227,8 +227,8 @@ mod tests {
     #[test]
     fn labels_drop_boilerplate_and_points() {
         assert_eq!(
-            short_label("The offeror shall document its process (20 points)."),
-            "Document its process"
+            short_label("The offeror shall document its incident process (20 points)."),
+            "Incident process"
         );
         assert_eq!(short_label("Résumés required."), "Résumés required");
     }

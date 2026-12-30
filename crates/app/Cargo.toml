@@ -21,3 +21,6 @@ sb-docx = { path = "../docx", version = "0.1.0" }
 sb-markdown = { path = "../markdown", version = "0.1.0" }
 serde.workspace = true
 serde_json.workspace = true
+
+[dev-dependencies]
+sb-codec = { path = "../codec", version = "0.1.0" }

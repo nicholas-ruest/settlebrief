@@ -1492,6 +1492,7 @@ version = "0.1.0"
 dependencies = [
  "sb-board",
  "sb-budget",
+ "sb-codec",
  "sb-coverage",
  "sb-docx",
  "sb-judgment",

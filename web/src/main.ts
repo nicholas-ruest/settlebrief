@@ -122,6 +122,7 @@ function firstSelection(): Selection {
 function openSources(): void {
   const fields = { solicitation: view.solicitation_text, evidence: view.evidence_text };
   let editor: RuleEditor | null = null;
+  let closed = false;
   let policy = view.policy;
   const error = h('p', { class: 'error', role: 'alert' });
   const area = (key: 'solicitation' | 'evidence', label: string, help: string) => {
@@ -142,11 +143,11 @@ function openSources(): void {
     body.replaceChildren(panels[name]);
     if (name === 'Eligibility rule' && !editor) {
       const { mount } = await import('./editor');
-      editor ??= mount(host, policy);
+      if (!closed) editor ??= mount(host, policy);
     }
   };
   for (const name of Object.keys(panels) as (keyof typeof panels)[]) tabs.append(h('button', { role: 'tab', type: 'button', onclick: () => void show(name) }, name));
-  const close = () => { policy = editor?.value() ?? policy; editor?.dispose(); dialog.close(); dialog.remove(); };
+  const close = () => { closed = true; policy = editor?.value() ?? policy; editor?.dispose(); dialog.close(); dialog.remove(); };
   const dialog = h('dialog', { class: 'sources', 'aria-labelledby': 'sources-title', oncancel: (e) => { e.preventDefault(); close(); } },
     h('h2', { id: 'sources-title' }, 'Sources'), tabs, body, error,
     h('div', { class: 'dialog-actions' },
@@ -207,7 +208,7 @@ function render(): void {
       h('main', { id: 'document', tabindex: '-1' }, paper(view, selection, actions)),
       margin(view, selection, actions)),
     h('div', { class: 'switcher', role: 'group', 'aria-label': 'View' }, switcher('outline', 'Contents'), switcher('document', 'Outline'),
-      switcher('evidence', view.queue.length ? `Evidence (${view.queue.length})` : 'Evidence')));
+      switcher('evidence', 'Evidence')));
   const main = document.getElementById('document');
   if (main) main.scrollTop = scroll;
   if (focused) focusKey(focused);

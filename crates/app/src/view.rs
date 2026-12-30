@@ -28,6 +28,8 @@ pub struct RowView {
     pub section: String,
     pub points: u32,
     pub text: String,
+    /// Requirement text without its boilerplate opening, for the navigator.
+    pub label: String,
     pub mandatory: bool,
     pub status: sb_coverage::Status,
     pub cells: Vec<Cell>,
@@ -72,6 +74,26 @@ pub struct View {
     pub policy: String,
 }
 
+fn short_label(text: &str) -> String {
+    let mut rest = text.trim_end_matches('.');
+    for modal in [" shall ", " must ", " should ", " may "] {
+        if let Some(at) = rest.find(modal).filter(|&at| at < 40) {
+            rest = &rest[at + modal.len()..];
+            break;
+        }
+    }
+    if let Some(at) = rest
+        .rfind(" (")
+        .filter(|&at| rest[at..].ends_with(" points)"))
+    {
+        rest = &rest[..at];
+    }
+    let mut chars = rest.chars();
+    chars
+        .next()
+        .map_or_else(String::new, |c| c.to_uppercase().chain(chars).collect())
+}
+
 fn board(ws: &Workspace) -> Board {
     derive(&ws.corpus, &ws.ledger, ws.goal, ws.citations)
 }
@@ -108,6 +130,7 @@ pub fn view(ws: &Workspace) -> View {
             section: r.section.clone(),
             points: r.points,
             text: r.text.clone(),
+            label: short_label(&r.text),
             mandatory: b.rows[i].mandatory,
             status: b.coverage[i].status,
             cells: c.eligible[i]
@@ -169,5 +192,18 @@ pub fn view(ws: &Workspace) -> View {
         solicitation_text: ws.solicitation_text.clone(),
         evidence_text: ws.evidence_text.clone(),
         policy: ws.policy.clone(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::short_label;
+    #[test]
+    fn labels_drop_boilerplate_and_points() {
+        assert_eq!(
+            short_label("The offeror shall document its process (20 points)."),
+            "Document its process"
+        );
+        assert_eq!(short_label("Résumés required."), "Résumés required");
     }
 }

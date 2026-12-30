@@ -39,7 +39,7 @@ export function navigator(view: View, selected: string, actions: Actions): HTMLE
           onclick: () => actions.select(row.requirement),
         },
         h('span', { class: 'mark', 'aria-hidden': 'true' }, MARK[row.status]),
-        h('span', { class: 'nav-text' }, row.text),
+        h('span', { class: 'nav-text' }, row.label),
         h('span', { class: 'sr-only' }, `, ${row.requirement}, ${STATUS[row.status]}`))))))));
 }
 
@@ -83,7 +83,7 @@ function block(row: Row, selection: Selection, actions: Actions): HTMLElement {
 
 export function paper(view: View, selection: Selection, actions: Actions): HTMLElement {
   const { budget } = view;
-  const length = `About ${pages(budget.estimated)} pages of material${budget.limit ? ` against a ${budget.limit / 1000}-page limit` : ''}${budget.over ? '. Over the limit' : ''}.`;
+  const length = `About ${pages(budget.estimated)} pages of material${budget.limit ? `; the limit is ${budget.limit / 1000}` : ''}${budget.over ? '. Over the limit' : ''}.`;
   return h('div', { class: 'paper' },
     h('header', { class: 'title-block' },
       h('p', { class: 'kicker' }, 'Response outline'),
